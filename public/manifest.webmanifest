@@ -1,0 +1,17 @@
+{
+  "name": "AI Crypto Signals",
+  "short_name": "AI Signals",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090d18",
+  "theme_color": "#090d18",
+  "description": "Public crypto signals and transparent history.",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
