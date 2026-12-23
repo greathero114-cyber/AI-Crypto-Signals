@@ -1,0 +1,221 @@
+import json, os, time, uuid
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+
+import ccxt
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "public" / "data"
+LIVE_FILE = DATA / "signals.json"
+HISTORY_FILE = DATA / "history.json"
+
+EXCHANGES = ["binance", "bybit", "okx"]
+TIMEFRAME = "1h"
+MAX_SYMBOLS_PER_EXCHANGE = 35
+MIN_QUOTE_VOLUME_USDT = 2_000_000
+MIN_RR = 2.0
+HISTORY_LIMIT = 5000
+STALE_AFTER_MINUTES = 180
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+def read_json(path, default):
+    try:
+        return json.loads(path.read_text())
+    except Exception:
+        return default
+
+def write_json(path, payload):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(payload, indent=2))
+    tmp.replace(path)
+
+def ema(series, period):
+    return series.ewm(span=period, adjust=False).mean()
+
+def rsi(series, period=14):
+    delta = series.diff()
+    gain = delta.clip(lower=0).ewm(alpha=1/period, adjust=False).mean()
+    loss = (-delta.clip(upper=0)).ewm(alpha=1/period, adjust=False).mean()
+    rs = gain / loss.replace(0, 1e-12)
+    return 100 - (100 / (1 + rs))
+
+def create_candidate(exchange_name, symbol, df, ticker):
+    # Conservative prototype conditions. Not a validated profitable strategy.
+    if len(df) < 60:
+        return None
+    close = df["close"]
+    e20, e50 = ema(close, 20), ema(close, 50)
+    rv = rsi(close).iloc[-1]
+    last = float(close.iloc[-1])
+    prev = float(close.iloc[-2])
+    atr = (df["high"] - df["low"]).rolling(14).mean().iloc[-1]
+    if pd.isna(atr) or atr <= 0 or last <= 0:
+        return None
+
+    side = None
+    if e20.iloc[-1] > e50.iloc[-1] and last > e20.iloc[-1] and 50 <= rv <= 67 and last > prev:
+        side = "LONG"
+        stop = last - 1.5 * float(atr)
+        risk = last - stop
+        targets = [last + risk * 1.5, last + risk * 2.0, last + risk * 3.0]
+    elif e20.iloc[-1] < e50.iloc[-1] and last < e20.iloc[-1] and 33 <= rv <= 50 and last < prev:
+        side = "SHORT"
+        stop = last + 1.5 * float(atr)
+        risk = stop - last
+        targets = [last - risk * 1.5, last - risk * 2.0, last - risk * 3.0]
+    else:
+        return None
+
+    if risk <= 0 or (abs(targets[-1] - last) / risk) < MIN_RR:
+        return None
+
+    return {
+        "id": str(uuid.uuid4()),
+        "symbol": symbol,
+        "exchange": exchange_name,
+        "timeframe": TIMEFRAME,
+        "side": side,
+        "entry": round(last, 10),
+        "stop_loss": round(stop, 10),
+        "targets": [{"price": round(x, 10), "hit": False} for x in targets],
+        "entry_hit": False,
+        "status": "WAITING",
+        "created_at": now(),
+        "updated_at": now(),
+        "last_price": round(last, 10),
+        "data_source": "public exchange OHLCV",
+        "strategy_version": "prototype-0.1"
+    }
+
+def update_signal(signal, price):
+    signal["last_price"] = float(price)
+    signal["updated_at"] = now()
+    side = signal["side"]
+    entry = float(signal["entry"])
+    sl = float(signal["stop_loss"])
+
+    # Entry is considered reached only after price crosses the entry level.
+    if not signal.get("entry_hit"):
+        if (side == "LONG" and price <= entry) or (side == "SHORT" and price >= entry):
+            signal["entry_hit"] = True
+            signal["status"] = "ENTRY_HIT"
+
+    # Conservative intraperiod ambiguity rule: if SL and target are both crossed
+    # within one polling interval, prioritize SL to avoid overstating performance.
+    if signal.get("entry_hit"):
+        stop_hit = price <= sl if side == "LONG" else price >= sl
+        if stop_hit:
+            signal["status"] = "STOP_LOSS"
+            signal["closed_at"] = now()
+            return signal
+
+        for target in signal["targets"]:
+            hit = price >= target["price"] if side == "LONG" else price <= target["price"]
+            if hit and not target["hit"]:
+                target["hit"] = True
+                target["hit_at"] = now()
+
+        if signal["targets"] and all(t["hit"] for t in signal["targets"]):
+            signal["status"] = "TARGETS_COMPLETE"
+            signal["closed_at"] = now()
+        elif any(t["hit"] for t in signal["targets"]):
+            signal["status"] = "TARGET_HIT"
+    return signal
+
+def fetch_exchange(exchange_id):
+    cls = getattr(ccxt, exchange_id)
+    ex = cls({"enableRateLimit": True, "timeout": 20000})
+    ex.load_markets()
+    tickers = ex.fetch_tickers()
+    candidates = []
+    for symbol, market in ex.markets.items():
+        if not market.get("active", True):
+            continue
+        if market.get("quote") != "USDT":
+            continue
+        if not (market.get("spot") or market.get("swap")):
+            continue
+        ticker = tickers.get(symbol) or {}
+        quote_volume = ticker.get("quoteVolume")
+        if quote_volume is None:
+            base_vol, last = ticker.get("baseVolume"), ticker.get("last")
+            quote_volume = (base_vol or 0) * (last or 0)
+        if float(quote_volume or 0) >= MIN_QUOTE_VOLUME_USDT:
+            candidates.append((symbol, float(quote_volume)))
+    candidates.sort(key=lambda x: x[1], reverse=True)
+    return ex, [s for s, _ in candidates[:MAX_SYMBOLS_PER_EXCHANGE]], tickers
+
+def main():
+    DATA.mkdir(exist_ok=True)
+    live = read_json(LIVE_FILE, {"updated_at": None, "signals": []})
+    history = read_json(HISTORY_FILE, {"updated_at": None, "signals": []})
+    current = {s["id"]: s for s in live.get("signals", [])}
+    archived = {s["id"]: s for s in history.get("signals", [])}
+
+    # Refresh existing active signals using public tickers where possible.
+    for exid in EXCHANGES:
+        try:
+            ex = getattr(ccxt, exid)({"enableRateLimit": True, "timeout": 20000})
+            tickers = ex.fetch_tickers()
+            for sid, sig in list(current.items()):
+                if sig["exchange"] != exid or sig["status"] in ("STOP_LOSS","TARGETS_COMPLETE","EXPIRED","CANCELLED"):
+                    continue
+                ticker = tickers.get(sig["symbol"], {})
+                price = ticker.get("last")
+                if price:
+                    current[sid] = update_signal(sig, float(price))
+        except Exception as e:
+            print(f"[WARN] {exid} ticker refresh failed: {type(e).__name__}: {e}")
+
+    # Generate new candidates. Do not force a quota.
+    for exid in EXCHANGES:
+        try:
+            ex, symbols, tickers = fetch_exchange(exid)
+            for symbol in symbols:
+                try:
+                    candles = ex.fetch_ohlcv(symbol, timeframe=TIMEFRAME, limit=100)
+                    df = pd.DataFrame(candles, columns=["timestamp","open","high","low","close","volume"])
+                    candidate = create_candidate(exid, symbol, df, tickers.get(symbol, {}))
+                    if candidate:
+                        # Avoid duplicate open signals for same exchange/symbol/side.
+                        exists = any(s["exchange"] == exid and s["symbol"] == symbol and
+                                     s["side"] == candidate["side"] and
+                                     s["status"] not in ("STOP_LOSS","TARGETS_COMPLETE","EXPIRED","CANCELLED")
+                                     for s in current.values())
+                        if not exists:
+                            current[candidate["id"]] = candidate
+                except Exception as e:
+                    print(f"[WARN] candle fetch failed {exid} {symbol}: {type(e).__name__}")
+                time.sleep(max(0.05, ex.rateLimit / 1000))
+        except Exception as e:
+            print(f"[WARN] exchange scan failed {exid}: {type(e).__name__}: {e}")
+
+    # Expire old open signals; do not leave stale signals looking active.
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=24)
+    for sig in current.values():
+        if sig["status"] not in ("STOP_LOSS","TARGETS_COMPLETE","EXPIRED","CANCELLED"):
+            try:
+                created = datetime.fromisoformat(sig["created_at"].replace("Z","+00:00"))
+                if created < cutoff:
+                    sig["status"] = "EXPIRED"
+                    sig["closed_at"] = now()
+                    sig["updated_at"] = now()
+            except Exception:
+                pass
+
+    # Merge all known signals into archive, preserving every state transition.
+    for sig in current.values():
+        archived[sig["id"]] = sig
+    all_history = sorted(archived.values(), key=lambda x: x.get("created_at",""))[-HISTORY_LIMIT:]
+    active = [s for s in current.values() if s["status"] not in ("STOP_LOSS","TARGETS_COMPLETE","EXPIRED","CANCELLED")]
+
+    write_json(LIVE_FILE, {"updated_at": now(), "signals": sorted(active, key=lambda x:x["created_at"], reverse=True)})
+    write_json(HISTORY_FILE, {"updated_at": now(), "signals": all_history})
+    print(f"Scan finished. Active: {len(active)} | Archived: {len(all_history)}")
+
+if __name__ == "__main__":
+    main()
