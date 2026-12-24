@@ -1,6 +1,36 @@
 {
-  "updated_at": "2026-12-24T20:21:32.839711+00:00",
+  "updated_at": "2026-12-24T20:22:58.201683+00:00",
   "signals": [
+    {
+      "id": "63bad58e-7e7f-4864-a7f9-f21512617765",
+      "symbol": "BTC/USDT",
+      "exchange": "okx",
+      "timeframe": "1h",
+      "side": "LONG",
+      "entry": 48400.8,
+      "stop_loss": 47622.0428571429,
+      "targets": [
+        {
+          "price": 49568.9357142857,
+          "hit": false
+        },
+        {
+          "price": 49958.3142857143,
+          "hit": false
+        },
+        {
+          "price": 50737.0714285714,
+          "hit": false
+        }
+      ],
+      "entry_hit": false,
+      "status": "WAITING",
+      "created_at": "2026-12-24T20:22:49.907372+00:00",
+      "updated_at": "2026-12-24T20:22:49.907380+00:00",
+      "last_price": 48400.8,
+      "data_source": "public exchange OHLCV",
+      "strategy_version": "prototype-0.1"
+    },
     {
       "id": "042387e4-6536-4de2-913b-00074f4d1514",
       "symbol": "ALLO/USDT",
@@ -23,11 +53,11 @@
           "hit": false
         }
       ],
-      "entry_hit": false,
-      "status": "WAITING",
+      "entry_hit": true,
+      "status": "ENTRY_HIT",
       "created_at": "2026-12-24T20:21:32.729518+00:00",
-      "updated_at": "2026-12-24T20:21:32.729526+00:00",
-      "last_price": 0.17372,
+      "updated_at": "2026-12-24T20:22:48.185877+00:00",
+      "last_price": 0.1745,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -56,8 +86,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T20:21:31.808177+00:00",
-      "updated_at": "2026-12-24T20:21:31.808186+00:00",
-      "last_price": 33.26,
+      "updated_at": "2026-12-24T20:22:48.185902+00:00",
+      "last_price": 33.33,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -83,11 +113,11 @@
           "hit": false
         }
       ],
-      "entry_hit": false,
-      "status": "WAITING",
+      "entry_hit": true,
+      "status": "ENTRY_HIT",
       "created_at": "2026-12-24T20:21:30.846770+00:00",
-      "updated_at": "2026-12-24T20:21:30.846778+00:00",
-      "last_price": 41.84,
+      "updated_at": "2026-12-24T20:22:48.185908+00:00",
+      "last_price": 41.88,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -116,8 +146,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T20:21:28.710510+00:00",
-      "updated_at": "2026-12-24T20:21:28.710518+00:00",
-      "last_price": 2.435,
+      "updated_at": "2026-12-24T20:22:48.185916+00:00",
+      "last_price": 2.4374,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -146,8 +176,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T20:21:25.636265+00:00",
-      "updated_at": "2026-12-24T20:21:25.636274+00:00",
-      "last_price": 0.003001,
+      "updated_at": "2026-12-24T20:22:48.185920+00:00",
+      "last_price": 0.00301,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -173,11 +203,11 @@
           "hit": false
         }
       ],
-      "entry_hit": false,
-      "status": "WAITING",
+      "entry_hit": true,
+      "status": "ENTRY_HIT",
       "created_at": "2026-12-24T20:21:25.339103+00:00",
-      "updated_at": "2026-12-24T20:21:25.339111+00:00",
-      "last_price": 3.8567e-06,
+      "updated_at": "2026-12-24T20:22:48.185923+00:00",
+      "last_price": 3.8597e-06,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -206,8 +236,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T20:21:23.221796+00:00",
-      "updated_at": "2026-12-24T20:21:23.221805+00:00",
-      "last_price": 749.29,
+      "updated_at": "2026-12-24T20:22:48.185929+00:00",
+      "last_price": 750.92,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     }
