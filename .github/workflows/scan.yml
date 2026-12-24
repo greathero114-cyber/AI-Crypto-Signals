@@ -1,1 +1,46 @@
 
+name: AI Crypto Signals Scanner
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/5 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: crypto-signal-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run public market scanner
+        run: python scanner/scan.py
+
+      - name: Commit updated signal data
+        run: |
+          git config user.name "AI Crypto Signals Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add public/data/
+          if ! git diff --cached --quiet; then
+            git commit -m "Update market signals and archive"
+            git push
+          else
+            echo "No data changes to commit."
+          fi
