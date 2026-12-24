@@ -1,6 +1,516 @@
 {
-  "updated_at": "2026-12-24T20:22:58.201683+00:00",
+  "updated_at": "2026-12-24T22:13:59.080902+00:00",
   "signals": [
+    {
+      "id": "b62a7ca2-0e91-4d74-a16c-71abf0542735",
+      "symbol": "LINK/USDT",
+      "exchange": "okx",
+      "timeframe": "1h",
+      "side": "LONG",
+      "entry": 7.897,
+      "stop_loss": 7.7714285714,
+      "targets": [
+        {
+          "price": 8.0853571429,
+          "hit": false
+        },
+        {
+          "price": 8.1481428571,
+          "hit": false
+        },
+        {
+          "price": 8.2737142857,
+          "hit": false
+        }
+      ],
+      "entry_hit": false,
+      "status": "WAITING",
+      "created_at": "2026-12-24T22:13:58.970668+00:00",
+      "updated_at": "2026-12-24T22:13:58.970679+00:00",
+      "last_price": 7.897,
+      "data_source": "public exchange OHLCV",
+      "strategy_version": "prototype-0.1"
+    },
+    {
+      "id": "53eefa19-aa9f-498b-b665-b83a060fc5b3",
+      "symbol": "XLM/USDT",
+      "exchange": "okx",
+      "timeframe": "1h",
+      "side": "LONG",
+      "entry": 0.11797,
+      "stop_loss": 0.1160489286,
+      "targets": [
+        {
+          "price": 0.1208516071,
+          "hit": false
+        },
+        {
+          "price": 0.1218121429,
+          "hit": false
+        },
+        {
+          "price": 0.1237332143,
+          "hit": false
+        }
+      ],
+      "entry_hit": false,
+      "status": "WAITING",
+      "created_at": "2026-12-24T22:13:58.099224+00:00",
+      "updated_at": "2026-12-24T22:13:58.099236+00:00",
+      "last_price": 0.11797,
+      "data_source": "public exchange OHLCV",
+      "strategy_version": "prototype-0.1"
+    },
+    {
+      "id": "2efe404a-4963-4813-aba3-2b8794161c01",
+      "symbol": "XMSTR/USDT",
+      "exchange": "okx",
+      "timeframe": "1h",
+      "side": "LONG",
+      "entry": 65.17,
+      "stop_loss": 63.8660714286,
+      "targets": [
+        {
+          "price": 67.1258928571,
+          "hit": false
+        },
+        {
+          "price": 67.7778571429,
+          "hit": false
+        },
+        {
+          "price": 69.0817857143,
+          "hit": false
+        }
+      ],
+      "entry_hit": false,
+      "status": "WAITING",
+      "created_at": "2026-12-24T22:13:57.807489+00:00",
+      "updated_at": "2026-12-24T22:13:57.807500+00:00",
+      "last_price": 65.17,
+      "data_source": "public exchange OHLCV",
+      "strategy_version": "prototype-0.1"
+    },
+    {
+      "id": "42778331-650c-47a4-acaf-e8fdb589e5e5",
+      "symbol": "GRAM/USDT",
+      "exchange": "okx",
+      "timeframe": "1h",
+      "side": "LONG",
+      "entry": 0.7344,
+      "stop_loss": 0.7231392857,
+      "targets": [
+        {
+          "price": 0.7512910714,
+          "hit": false
+        },
+        {
+          "price": 0.7569214286,
+          "hit": false
+        },
+        {
+          "price": 0.7681821429,
+          "hit": false
+        }
+      ],
+      "entry_hit": false,
+      "status": "WAITING",
+      "created_at": "2026-12-24T22:13:57.517651+00:00",
+      "updated_at": "2026-12-24T22:13:57.517662+00:00",
+      "last_price": 0.7344,
+      "data_source": "public exchange OHLCV",
+      "strategy_version": "prototype-0.1"
+    },
+    {
+      "id": "9d216239-7bcf-4af3-a1de-f613b2f335ae",
+      "symbol": "TRX/USDT",
+      "exchange": "okx",
+      "timeframe": "1h",
+      "side": "LONG",
+      "entry": 0.2863,
+      "stop_loss": 0.28519,
+      "targets": [
+        {
+          "price": 0.287965,
+          "hit": false
+        },
+        {
+          "price": 0.28852,
+          "hit": false
+        },
+        {
+          "price": 0.28963,
+          "hit": false
+        }
+      ],
+      "entry_hit": false,
+      "status": "WAITING",
+      "created_at": "2026-12-24T22:13:57.218842+00:00",
+      "updated_at": "2026-12-24T22:13:57.218853+00:00",
+      "last_price": 0.2863,
+      "data_source": "public exchange OHLCV",
+      "strategy_version": "prototype-0.1"
+    },
+    {
+      "id": "91cccef2-b1cc-4383-a93f-43e1a07c5dec",
+      "symbol": "LTC/USDT",
+      "exchange": "okx",
+      "timeframe": "1h",
+      "side": "LONG",
+      "entry": 42.27,
+      "stop_loss": 41.6485714286,
+      "targets": [
+        {
+          "price": 43.2021428571,
+          "hit": false
+        },
+        {
+          "price": 43.5128571429,
+          "hit": false
+        },
+        {
+          "price": 44.1342857143,
+          "hit": false
+        }
+      ],
+      "entry_hit": false,
+      "status": "WAITING",
+      "created_at": "2026-12-24T22:13:56.926263+00:00",
+      "updated_at": "2026-12-24T22:13:56.926274+00:00",
+      "last_price": 42.27,
+      "data_source": "public exchange OHLCV",
+      "strategy_version": "prototype-0.1"
+    },
+    {
+      "id": "64a55464-1d8c-4ae4-b567-45eaee7d2b92",
+      "symbol": "XCRCL/USDT",
+      "exchange": "okx",
+      "timeframe": "1h",
+      "side": "LONG",
+      "entry": 47.62,
+      "stop_loss": 46.8839285714,
+      "targets": [
+        {
+          "price": 48.7241071429,
+          "hit": false
+        },
+        {
+          "price": 49.0921428571,
+          "hit": false
+        },
+        {
+          "price": 49.8282142857,
+          "hit": false
+        }
+      ],
+      "entry_hit": false,
+      "status": "WAITING",
+      "created_at": "2026-12-24T22:13:56.284241+00:00",
+      "updated_at": "2026-12-24T22:13:56.284252+00:00",
+      "last_price": 47.62,
+      "data_source": "public exchange OHLCV",
+      "strategy_version": "prototype-0.1"
+    },
+    {
+      "id": "963a9163-d5ab-4a9c-8871-0f64790e2fb7",
+      "symbol": "XAUT/USDT",
+      "exchange": "okx",
+      "timeframe": "1h",
+      "side": "LONG",
+      "entry": 3621.4,
+      "stop_loss": 3610.3214285714,
+      "targets": [
+        {
+          "price": 3638.0178571429,
+          "hit": false
+        },
+        {
+          "price": 3643.5571428571,
+          "hit": false
+        },
+        {
+          "price": 3654.6357142857,
+          "hit": false
+        }
+      ],
+      "entry_hit": false,
+      "status": "WAITING",
+      "created_at": "2026-12-24T22:13:55.990571+00:00",
+      "updated_at": "2026-12-24T22:13:55.990582+00:00",
+      "last_price": 3621.4,
+      "data_source": "public exchange OHLCV",
+      "strategy_version": "prototype-0.1"
+    },
+    {
+      "id": "873918d6-3830-47d6-8cd4-06390286916e",
+      "symbol": "BNB/USDT",
+      "exchange": "okx",
+      "timeframe": "1h",
+      "side": "LONG",
+      "entry": 461.3,
+      "stop_loss": 456.0392857143,
+      "targets": [
+        {
+          "price": 469.1910714286,
+          "hit": false
+        },
+        {
+          "price": 471.8214285714,
+          "hit": false
+        },
+        {
+          "price": 477.0821428571,
+          "hit": false
+        }
+      ],
+      "entry_hit": false,
+      "status": "WAITING",
+      "created_at": "2026-12-24T22:13:55.698075+00:00",
+      "updated_at": "2026-12-24T22:13:55.698086+00:00",
+      "last_price": 461.3,
+      "data_source": "public exchange OHLCV",
+      "strategy_version": "prototype-0.1"
+    },
+    {
+      "id": "e8b987f5-c3c3-449e-8ec3-03ef26ca9197",
+      "symbol": "SUI/USDT",
+      "exchange": "okx",
+      "timeframe": "1h",
+      "side": "LONG",
+      "entry": 0.5786,
+      "stop_loss": 0.5692785714,
+      "targets": [
+        {
+          "price": 0.5925821429,
+          "hit": false
+        },
+        {
+          "price": 0.5972428571,
+          "hit": false
+        },
+        {
+          "price": 0.6065642857,
+          "hit": false
+        }
+      ],
+      "entry_hit": false,
+      "status": "WAITING",
+      "created_at": "2026-12-24T22:13:54.242391+00:00",
+      "updated_at": "2026-12-24T22:13:54.242402+00:00",
+      "last_price": 0.5786,
+      "data_source": "public exchange OHLCV",
+      "strategy_version": "prototype-0.1"
+    },
+    {
+      "id": "f44e0911-aeaa-4da2-8777-d1a7a72aeace",
+      "symbol": "ENA/USDT",
+      "exchange": "okx",
+      "timeframe": "1h",
+      "side": "LONG",
+      "entry": 0.12926,
+      "stop_loss": 0.1255453571,
+      "targets": [
+        {
+          "price": 0.1348319643,
+          "hit": false
+        },
+        {
+          "price": 0.1366892857,
+          "hit": false
+        },
+        {
+          "price": 0.1404039286,
+          "hit": false
+        }
+      ],
+      "entry_hit": false,
+      "status": "WAITING",
+      "created_at": "2026-12-24T22:13:53.951137+00:00",
+      "updated_at": "2026-12-24T22:13:53.951149+00:00",
+      "last_price": 0.12926,
+      "data_source": "public exchange OHLCV",
+      "strategy_version": "prototype-0.1"
+    },
+    {
+      "id": "cfdbcf64-08a7-4d07-afd4-3390bb10ca37",
+      "symbol": "UNI/USDT",
+      "exchange": "okx",
+      "timeframe": "1h",
+      "side": "LONG",
+      "entry": 4.444,
+      "stop_loss": 4.3638571429,
+      "targets": [
+        {
+          "price": 4.5642142857,
+          "hit": false
+        },
+        {
+          "price": 4.6042857143,
+          "hit": false
+        },
+        {
+          "price": 4.6844285714,
+          "hit": false
+        }
+      ],
+      "entry_hit": false,
+      "status": "WAITING",
+      "created_at": "2026-12-24T22:13:53.662439+00:00",
+      "updated_at": "2026-12-24T22:13:53.662448+00:00",
+      "last_price": 4.444,
+      "data_source": "public exchange OHLCV",
+      "strategy_version": "prototype-0.1"
+    },
+    {
+      "id": "25415197-9c8c-486c-966e-ccb00ae6f192",
+      "symbol": "OKB/USDT",
+      "exchange": "okx",
+      "timeframe": "1h",
+      "side": "LONG",
+      "entry": 83.58,
+      "stop_loss": 82.2760714286,
+      "targets": [
+        {
+          "price": 85.5358928571,
+          "hit": false
+        },
+        {
+          "price": 86.1878571429,
+          "hit": false
+        },
+        {
+          "price": 87.4917857143,
+          "hit": false
+        }
+      ],
+      "entry_hit": false,
+      "status": "WAITING",
+      "created_at": "2026-12-24T22:13:52.777427+00:00",
+      "updated_at": "2026-12-24T22:13:52.777439+00:00",
+      "last_price": 83.58,
+      "data_source": "public exchange OHLCV",
+      "strategy_version": "prototype-0.1"
+    },
+    {
+      "id": "b5b1637e-f9d1-4996-a137-b9c7879b9e4a",
+      "symbol": "HYPE/USDT",
+      "exchange": "okx",
+      "timeframe": "1h",
+      "side": "LONG",
+      "entry": 69.805,
+      "stop_loss": 68.6073571429,
+      "targets": [
+        {
+          "price": 71.6014642857,
+          "hit": false
+        },
+        {
+          "price": 72.2002857143,
+          "hit": false
+        },
+        {
+          "price": 73.3979285714,
+          "hit": false
+        }
+      ],
+      "entry_hit": false,
+      "status": "WAITING",
+      "created_at": "2026-12-24T22:13:50.983179+00:00",
+      "updated_at": "2026-12-24T22:13:50.983190+00:00",
+      "last_price": 69.805,
+      "data_source": "public exchange OHLCV",
+      "strategy_version": "prototype-0.1"
+    },
+    {
+      "id": "dc5f7c01-705e-4b5f-9bbd-749d2f50f19b",
+      "symbol": "XRP/USDT",
+      "exchange": "okx",
+      "timeframe": "1h",
+      "side": "LONG",
+      "entry": 0.8009,
+      "stop_loss": 0.7862214286,
+      "targets": [
+        {
+          "price": 0.8229178571,
+          "hit": false
+        },
+        {
+          "price": 0.8302571429,
+          "hit": false
+        },
+        {
+          "price": 0.8449357143,
+          "hit": false
+        }
+      ],
+      "entry_hit": false,
+      "status": "WAITING",
+      "created_at": "2026-12-24T22:13:50.394185+00:00",
+      "updated_at": "2026-12-24T22:13:50.394195+00:00",
+      "last_price": 0.8009,
+      "data_source": "public exchange OHLCV",
+      "strategy_version": "prototype-0.1"
+    },
+    {
+      "id": "92487c17-9042-41f5-8256-750db817675d",
+      "symbol": "SOL/USDT",
+      "exchange": "okx",
+      "timeframe": "1h",
+      "side": "LONG",
+      "entry": 60.65,
+      "stop_loss": 59.6653571429,
+      "targets": [
+        {
+          "price": 62.1269642857,
+          "hit": false
+        },
+        {
+          "price": 62.6192857143,
+          "hit": false
+        },
+        {
+          "price": 63.6039285714,
+          "hit": false
+        }
+      ],
+      "entry_hit": false,
+      "status": "WAITING",
+      "created_at": "2026-12-24T22:13:50.104832+00:00",
+      "updated_at": "2026-12-24T22:13:50.104845+00:00",
+      "last_price": 60.65,
+      "data_source": "public exchange OHLCV",
+      "strategy_version": "prototype-0.1"
+    },
+    {
+      "id": "7d121b3c-f1fc-4dc5-8ed8-a98da7845d2a",
+      "symbol": "ETH/USDT",
+      "exchange": "okx",
+      "timeframe": "1h",
+      "side": "LONG",
+      "entry": 1555.94,
+      "stop_loss": 1529.7725,
+      "targets": [
+        {
+          "price": 1595.19125,
+          "hit": false
+        },
+        {
+          "price": 1608.275,
+          "hit": false
+        },
+        {
+          "price": 1634.4425,
+          "hit": false
+        }
+      ],
+      "entry_hit": false,
+      "status": "WAITING",
+      "created_at": "2026-12-24T22:13:49.501667+00:00",
+      "updated_at": "2026-12-24T22:13:49.501682+00:00",
+      "last_price": 1555.94,
+      "data_source": "public exchange OHLCV",
+      "strategy_version": "prototype-0.1"
+    },
     {
       "id": "63bad58e-7e7f-4864-a7f9-f21512617765",
       "symbol": "BTC/USDT",
@@ -26,8 +536,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T20:22:49.907372+00:00",
-      "updated_at": "2026-12-24T20:22:49.907380+00:00",
-      "last_price": 48400.8,
+      "updated_at": "2026-12-24T22:13:46.882369+00:00",
+      "last_price": 48824.8,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -56,8 +566,8 @@
       "entry_hit": true,
       "status": "ENTRY_HIT",
       "created_at": "2026-12-24T20:21:32.729518+00:00",
-      "updated_at": "2026-12-24T20:22:48.185877+00:00",
-      "last_price": 0.1745,
+      "updated_at": "2026-12-24T22:13:46.882389+00:00",
+      "last_price": 0.1762,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -83,11 +593,11 @@
           "hit": false
         }
       ],
-      "entry_hit": false,
-      "status": "WAITING",
+      "entry_hit": true,
+      "status": "ENTRY_HIT",
       "created_at": "2026-12-24T20:21:31.808177+00:00",
-      "updated_at": "2026-12-24T20:22:48.185902+00:00",
-      "last_price": 33.33,
+      "updated_at": "2026-12-24T22:13:46.882402+00:00",
+      "last_price": 33.2,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -116,8 +626,8 @@
       "entry_hit": true,
       "status": "ENTRY_HIT",
       "created_at": "2026-12-24T20:21:30.846770+00:00",
-      "updated_at": "2026-12-24T20:22:48.185908+00:00",
-      "last_price": 41.88,
+      "updated_at": "2026-12-24T22:13:46.882408+00:00",
+      "last_price": 42.27,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -146,8 +656,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T20:21:28.710510+00:00",
-      "updated_at": "2026-12-24T20:22:48.185916+00:00",
-      "last_price": 2.4374,
+      "updated_at": "2026-12-24T22:13:46.882411+00:00",
+      "last_price": 2.4603,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -176,8 +686,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T20:21:25.636265+00:00",
-      "updated_at": "2026-12-24T20:22:48.185920+00:00",
-      "last_price": 0.00301,
+      "updated_at": "2026-12-24T22:13:46.882413+00:00",
+      "last_price": 0.003045,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -206,8 +716,8 @@
       "entry_hit": true,
       "status": "ENTRY_HIT",
       "created_at": "2026-12-24T20:21:25.339103+00:00",
-      "updated_at": "2026-12-24T20:22:48.185923+00:00",
-      "last_price": 3.8597e-06,
+      "updated_at": "2026-12-24T22:13:46.882415+00:00",
+      "last_price": 3.8739e-06,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -236,8 +746,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T20:21:23.221796+00:00",
-      "updated_at": "2026-12-24T20:22:48.185929+00:00",
-      "last_price": 750.92,
+      "updated_at": "2026-12-24T22:13:46.882418+00:00",
+      "last_price": 773.39,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     }
