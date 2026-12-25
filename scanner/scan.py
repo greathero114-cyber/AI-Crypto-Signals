@@ -1,4 +1,4 @@
-import json, os, time, uuid
+import json, os, time, uuid, math
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
@@ -65,13 +65,43 @@ def rsi(series, period=14):
     rs = gain / loss.replace(0, 1e-12)
     return 100 - (100 / (1 + rs))
 
+def valid_price(value):
+    """Return whether an exchange price is a finite positive number."""
+    try:
+        price = float(value)
+    except (TypeError, ValueError):
+        return False
+    return math.isfinite(price) and price > 0
+
+def valid_ohlcv(df):
+    """Reject malformed candles before indicators are calculated."""
+    required = ["open", "high", "low", "close", "volume"]
+    if df is None or not set(required).issubset(df.columns) or len(df) < 2:
+        return False
+    values = df[required].apply(pd.to_numeric, errors="coerce")
+    if values.isna().any().any() or not values.applymap(math.isfinite).all().all():
+        return False
+    if (values[["open", "high", "low", "close"]] <= 0).any().any():
+        return False
+    if (values["volume"] < 0).any():
+        return False
+    if (values["high"] < values[["open", "low", "close"]].max(axis=1)).any():
+        return False
+    if (values["low"] > values[["open", "high", "close"]].min(axis=1)).any():
+        return False
+    if "timestamp" in df.columns:
+        stamps = pd.to_numeric(df["timestamp"], errors="coerce")
+        if stamps.isna().any() or stamps.duplicated().any() or not stamps.is_monotonic_increasing:
+            return False
+    return True
+
 def create_candidate(exchange_name, symbol, df, ticker):
     # Conservative prototype conditions. Not a validated profitable strategy.
-    if len(df) < 60:
+    if len(df) < 60 or not valid_ohlcv(df):
         return None
     # Ignore the currently-forming candle; only closed candles may create a signal.
     df = df.iloc[:-1].copy()
-    if len(df) < 60:
+    if len(df) < 60 or not valid_ohlcv(df):
         return None
     close = df["close"]
     e20, e50 = ema(close, 20), ema(close, 50)
@@ -79,7 +109,7 @@ def create_candidate(exchange_name, symbol, df, ticker):
     last = float(close.iloc[-1])
     prev = float(close.iloc[-2])
     atr = (df["high"] - df["low"]).rolling(14).mean().iloc[-1]
-    if pd.isna(atr) or atr <= 0 or last <= 0:
+    if pd.isna(atr) or not math.isfinite(float(atr)) or atr <= 0 or not valid_price(last) or not valid_price(prev):
         return None
 
     side = None
@@ -119,7 +149,10 @@ def create_candidate(exchange_name, symbol, df, ticker):
     }
 
 def update_signal(signal, price):
-    signal["last_price"] = float(price)
+    if not valid_price(price):
+        return signal
+    price = float(price)
+    signal["last_price"] = price
     signal["updated_at"] = now()
     side = signal["side"]
     entry = float(signal["entry"])
@@ -253,7 +286,7 @@ def main():
                     continue
                 ticker = tickers.get(sig["symbol"], {})
                 price = ticker.get("last")
-                if price:
+                if valid_price(price):
                     current[sid] = update_signal(sig, float(price))
         except Exception as e:
             print(f"[WARN] {exid} ticker refresh failed: {type(e).__name__}: {e}")
@@ -268,7 +301,7 @@ def main():
                     df = pd.DataFrame(candles, columns=["timestamp","open","high","low","close","volume"])
                     ticker = tickers.get(symbol, {})
                     last_price = ticker.get("last")
-                    if not last_price or float(last_price) <= 0:
+                    if not valid_price(last_price):
                         continue
                     candidate = create_candidate(exid, symbol, df, ticker)
                     if candidate:
