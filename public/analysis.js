@@ -3,6 +3,15 @@
   function finite(v){return typeof v==="number"&&Number.isFinite(v);}
   function analyze(candles, indicators){
     if(!Array.isArray(candles)||candles.length<60||!indicators)throw new Error("At least 60 closed candles and indicator values are required");
+    for(let i=0;i<candles.length;i++){
+      const candle=candles[i];
+      if(!candle||typeof candle!=="object")throw new Error("Candle data is invalid");
+      const values=[candle.open,candle.high,candle.low,candle.close,candle.volume];
+      if(!values.every(finite)||Math.min(candle.open,candle.high,candle.low,candle.close)<=0||candle.volume<0
+        ||candle.high<Math.max(candle.open,candle.close,candle.low)||candle.low>Math.min(candle.open,candle.close,candle.high)){
+        throw new Error("Candle OHLCV values are invalid");
+      }
+    }
     const price=candles[candles.length-1].close;
     if(!finite(price)||price<=0)throw new Error("Latest candle price is invalid");
     const s=indicators, bullish=[], bearish=[], neutral=[];
