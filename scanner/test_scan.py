@@ -7,6 +7,7 @@ from unittest.mock import patch
 import pandas as pd
 
 from scanner.scan import create_candidate, read_json, write_json, supported_spot_market, update_signal, valid_price, valid_ohlcv, ticker_is_fresh, index_signals, validate_event_records
+from scanner.indicators import INDICATOR_REGISTRY, calculate_indicators
 
 
 class MarketUniverseTests(unittest.TestCase):
@@ -85,6 +86,36 @@ class InputValidationTests(unittest.TestCase):
         self.assertFalse(valid_ohlcv(unordered))
 
 
+class FreeIndicatorTests(unittest.TestCase):
+    def candles(self, count=80):
+        rows = []
+        for i in range(count):
+            close = 100 + i * 0.4 + (i % 5) * 0.15
+            rows.append({"open": close - 0.2, "high": close + 0.8,
+                         "low": close - 0.7, "close": close, "volume": 1000 + i})
+        return pd.DataFrame(rows)
+
+    def test_registry_indicators_are_all_free(self):
+        self.assertGreaterEqual(len(INDICATOR_REGISTRY), 10)
+        self.assertTrue(all(item["free"] is True for item in INDICATOR_REGISTRY))
+
+    def test_calculates_trend_momentum_volatility_and_volume_indicators(self):
+        result = calculate_indicators(self.candles())
+        for key in ("sma_20", "ema_50", "rsi_14", "macd",
+                    "bollinger_upper", "atr_14", "stochastic_k",
+                    "adx_14", "vwap", "obv", "ichimoku_span_b"):
+            self.assertIn(key, result)
+            self.assertIsNotNone(result[key], key)
+            self.assertTrue(math.isfinite(result[key]), key)
+        self.assertEqual(result["calculated_from"], "closed OHLCV candles")
+
+    def test_rejects_invalid_ohlcv_input(self):
+        bad = self.candles()
+        bad.loc[5, "volume"] = -1
+        with self.assertRaises(ValueError):
+            calculate_indicators(bad)
+
+
 class CandidateGenerationTests(unittest.TestCase):
     def candles(self, count=61):
         rows = []
@@ -110,6 +141,8 @@ class CandidateGenerationTests(unittest.TestCase):
         self.assertIsNotNone(candidate)
         self.assertEqual(candidate["entry"], 159.0)
         self.assertEqual(candidate["market_type"], "SPOT")
+        self.assertIn("rsi_14", candidate["indicators"])
+        self.assertIn("macd", candidate["indicators"])
 
     def test_candidate_requires_sixty_closed_candles(self):
         self.assertIsNone(create_candidate("binance", "BTC/USDT", self.candles(60), {}))
