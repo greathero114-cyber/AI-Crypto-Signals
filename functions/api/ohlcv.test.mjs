@@ -54,6 +54,17 @@ test("rejects stale closed candle history", () => {
   assert.throws(() => normalizeCandles("binance", stale, "1h", now), /Latest closed candle is stale/);
 });
 
+test("applies candle freshness limits using each timeframe duration", () => {
+  for (const [interval, duration] of [["15m", 900_000], ["4h", 14_400_000], ["1d", 86_400_000]]) {
+    const fresh = Array.from({ length: 30 }, (_, i) => [
+      now - (31 - i) * duration, "100", "105", "95", "102", "12"
+    ]);
+    assert.equal(normalizeCandles("binance", fresh, interval, now).length, 30, interval);
+    const stale = fresh.map(row => [row[0] - 3 * duration, ...row.slice(1)]);
+    assert.throws(() => normalizeCandles("binance", stale, interval, now), /Latest closed candle is stale/, interval);
+  }
+});
+
 test("API validates exchange, symbol, timeframe and method before fetching", async () => {
   const call = (query, method = "GET") => onRequest({ request: new Request("https://example.test/api/ohlcv?" + query, { method }) });
   assert.equal((await call("exchange=unknown")).status, 400);
