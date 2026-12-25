@@ -1,6 +1,9 @@
 import unittest
+from unittest.mock import patch
 
-from scanner.scan import supported_spot_market, update_signal
+import pandas as pd
+
+from scanner.scan import create_candidate, supported_spot_market, update_signal
 
 
 class MarketUniverseTests(unittest.TestCase):
@@ -29,6 +32,37 @@ class MarketUniverseTests(unittest.TestCase):
     def test_rejects_leveraged_tokens(self):
         self.assertFalse(supported_spot_market(self.market(base="BTCUP")))
         self.assertFalse(supported_spot_market(self.market(base="ETH3L")))
+
+
+
+class CandidateGenerationTests(unittest.TestCase):
+    def candles(self, count=61):
+        rows = []
+        for i in range(count):
+            close = 100.0 + i
+            rows.append({"open": close - 0.5, "high": close + 1.0,
+                         "low": close - 1.0, "close": close, "volume": 1000.0})
+        return pd.DataFrame(rows)
+
+    @patch("scanner.scan.rsi")
+    @patch("scanner.scan.ema")
+    def test_candidate_uses_last_closed_candle_not_forming_candle(self, mock_ema, mock_rsi):
+        df = self.candles()
+        df.loc[df.index[-1], ["open", "high", "low", "close"]] = [998, 1000, 997, 999]
+        mock_ema.side_effect = [
+            pd.Series([12.0] * 60),
+            pd.Series([11.0] * 60),
+        ]
+        mock_rsi.return_value = pd.Series([55.0] * 60)
+
+        candidate = create_candidate("binance", "BTC/USDT", df, {})
+
+        self.assertIsNotNone(candidate)
+        self.assertEqual(candidate["entry"], 159.0)
+        self.assertEqual(candidate["market_type"], "SPOT")
+
+    def test_candidate_requires_sixty_closed_candles(self):
+        self.assertIsNone(create_candidate("binance", "BTC/USDT", self.candles(60), {}))
 
 
 class SignalLifecycleTests(unittest.TestCase):
