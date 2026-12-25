@@ -152,12 +152,17 @@ function tvIndicators(rows) {
   const vwap=[];let cumulativePV=0,cumulativeVol=0;
   rows.forEach((r)=>{const typical=(r.high+r.low+r.close)/3;cumulativePV+=typical*r.volume;cumulativeVol+=r.volume;vwap.push(cumulativeVol?cumulativePV/cumulativeVol:null);});
   const obv=[];let running=0;changes.forEach((change,i)=>{if(i&&change>0)running+=volume[i];else if(i&&change<0)running-=volume[i];obv.push(running);});
+  const upMove=high.map((x,i)=>i?x-high[i-1]:0), downMove=low.map((x,i)=>i?low[i-1]-x:0);
+  const plusDM=upMove.map((x,i)=>x>downMove[i]&&x>0?x:0), minusDM=downMove.map((x,i)=>x>upMove[i]&&x>0?x:0);
+  const plusDI=plusDM.map((x,i)=>tr[i]?(tvEma(plusDM,14)[i]/atr[i])*100:null);
+  const minusDI=minusDM.map((x,i)=>tr[i]?(tvEma(minusDM,14)[i]/atr[i])*100:null);
+  const dx=plusDI.map((x,i)=>x===null||minusDI[i]===null||x+minusDI[i]===0?null:100*Math.abs(x-minusDI[i])/(x+minusDI[i]));
+  const adx=tvEma(dx.map(x=>x===null?0:x),14);
   const tenkan=close.map((_,i)=>i<8?null:(Math.max(...high.slice(i-8,i+1))+Math.min(...low.slice(i-8,i+1)))/2);
   const kijun=close.map((_,i)=>i<25?null:(Math.max(...high.slice(i-25,i+1))+Math.min(...low.slice(i-25,i+1)))/2);
-  const adx=close.map(()=>null);
   const last=close.length-1;
   return {sma,ema,upper,mean,lower,rsi,macd,macdSignal,stoch,atr,vwap,obv,tenkan,kijun,adx,
-    snapshot:{price:close[last],sma20:sma[last],ema20:ema[last],rsi14:rsi[last],macd:macd[last],macdSignal:macdSignal[last],macdHistogram:macd[last]-macdSignal[last],bbUpper:upper[last],bbMiddle:mean[last],bbLower:lower[last],stoch14:stoch[last],atr14:atr[last],vwap:vwap[last],obv:obv[last],ichimokuTenkan:tenkan[last],ichimokuKijun:kijun[last]}};
+    snapshot:{price:close[last],sma20:sma[last],ema20:ema[last],rsi14:rsi[last],macd:macd[last],macdSignal:macdSignal[last],macdHistogram:macd[last]-macdSignal[last],bbUpper:upper[last],bbMiddle:mean[last],bbLower:lower[last],stoch14:stoch[last],atr14:atr[last],adx14:adx[last],plusDI:plusDI[last],minusDI:minusDI[last],vwap:vwap[last],obv:obv[last],ichimokuTenkan:tenkan[last],ichimokuKijun:kijun[last]}};
 }
 function tvLineData(values, rows) {
   return values.map((value,i)=>value===null||!Number.isFinite(value)?null:{time:rows[i].time,value}).filter(Boolean);
@@ -185,7 +190,18 @@ function tvSetLine(id, values, color, rows, title) {
 }
 function tvRenderReadings(snapshot) {
   const root=$("tvReadings");root.replaceChildren();
-  const selected=[["Price",snapshot.price],["SMA 20",snapshot.sma20],["EMA 20",snapshot.ema20],["RSI 14",snapshot.rsi14],["MACD",snapshot.macd],["MACD signal",snapshot.macdSignal],["MACD histogram",snapshot.macdHistogram],["BB upper",snapshot.bbUpper],["BB middle",snapshot.bbMiddle],["BB lower",snapshot.bbLower],["Stochastic",snapshot.stoch14],["ATR 14",snapshot.atr14],["VWAP",snapshot.vwap],["OBV",snapshot.obv],["Ichimoku Tenkan",snapshot.ichimokuTenkan],["Ichimoku Kijun",snapshot.ichimokuKijun]];
+  const groups=[
+    ["sma", [["SMA 20",snapshot.sma20]]],["ema", [["EMA 20",snapshot.ema20]]],
+    ["rsi", [["RSI 14",snapshot.rsi14]]],
+    ["macd", [["MACD",snapshot.macd],["MACD signal",snapshot.macdSignal],["MACD histogram",snapshot.macdHistogram]]],
+    ["bollinger", [["BB upper",snapshot.bbUpper],["BB middle",snapshot.bbMiddle],["BB lower",snapshot.bbLower]]],
+    ["stochastic", [["Stochastic %K",snapshot.stoch14]]],["atr", [["ATR 14",snapshot.atr14]]],
+    ["adx", [["ADX 14",snapshot.adx14],["+DI",snapshot.plusDI],["-DI",snapshot.minusDI]]],
+    ["vwap", [["VWAP",snapshot.vwap]]],["obv", [["OBV",snapshot.obv]]],
+    ["ichimoku", [["Ichimoku Tenkan",snapshot.ichimokuTenkan],["Ichimoku Kijun",snapshot.ichimokuKijun]]]
+  ];
+  const selected=[["Price",snapshot.price]];
+  groups.forEach(([id,items])=>{const control=document.querySelector('[data-indicator="'+id+'"]');if(control&&control.checked)selected.push(...items);});
   selected.forEach(([label,value])=>{const item=document.createElement("div");item.className="indicator-value";const name=document.createElement("span");name.textContent=label;const val=document.createElement("strong");val.textContent=tvNumber(value,6);item.append(name,val);root.append(item);});
 }
 function tvApplyIndicators() {
