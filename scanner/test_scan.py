@@ -391,7 +391,8 @@ class DataIntegrityTests(unittest.TestCase):
     def test_signal_record_validation_accepts_complete_signal(self):
         record = {"id": "s1", "exchange": "binance", "symbol": "BTC/USDT",
                   "side": "LONG", "status": "WAITING", "created_at": "2026-01-01T00:00:00+00:00",
-                  "entry": 100, "stop_loss": 95, "targets": [{"price": 105}]}
+                  "entry": 100, "stop_loss": 95, "entry_hit": False,
+                  "targets": [{"price": 105, "hit": False}]}
         self.assertTrue(validate_signal_records([record], "live"))
 
     def test_signal_record_validation_rejects_missing_runtime_fields(self):
