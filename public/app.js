@@ -35,7 +35,10 @@ function card(s){
   const el=document.createElement("article");el.className="signal-card";
   const head=document.createElement("div");head.className="signal-head";
   const left=document.createElement("div");
-  left.innerHTML=`<div class="coin">${s.symbol||"Unknown"}</div><div class="meta">${s.exchange||"Exchange"} · ${s.timeframe||"—"} · ${dateFmt(s.created_at)}</div>`;
+  const coin=document.createElement("div");coin.className="coin";coin.textContent=s.symbol||"Unknown";
+  const meta=document.createElement("div");meta.className="meta";
+  meta.textContent=`${s.exchange||"Exchange"} · ${s.timeframe||"—"} · ${dateFmt(s.created_at)}`;
+  left.append(coin,meta);
   const side=document.createElement("span");side.className="side "+(s.side==="SHORT"?"short":"");side.textContent=s.side||"SIGNAL";
   head.append(left,side);el.append(head,drawChart(s));
   const levels=document.createElement("div");levels.className="levels";
@@ -45,7 +48,9 @@ function card(s){
   (s.targets||[]).forEach((t,i)=>levels.append(level("TP"+(i+1),t.price,t.hit?"✓ Target hit":"Waiting",t.hit?"hit":"")));
   el.append(levels);
   const foot=document.createElement("div");foot.className="signal-foot";
-  foot.innerHTML=`<span>${(s.status||"ACTIVE").replaceAll("_"," ")}</span><span>Updated ${dateFmt(s.updated_at||s.created_at)}</span>`;
+  const status=document.createElement("span");status.textContent=String(s.status||"ACTIVE").replaceAll("_"," ");
+  const updated=document.createElement("span");updated.textContent=`Updated ${dateFmt(s.updated_at||s.created_at)}`;
+  foot.append(status,updated);
   el.append(foot);return el;
 }
 function level(label,value,status,extra){
