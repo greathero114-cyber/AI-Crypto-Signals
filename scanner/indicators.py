@@ -57,7 +57,10 @@ def calculate_indicators(candles):
     change = close.diff()
     gain = change.clip(lower=0).ewm(alpha=1/14, adjust=False).mean()
     loss = (-change.clip(upper=0)).ewm(alpha=1/14, adjust=False).mean()
-    rsi = 100 - (100 / (1 + gain / loss.replace(0, float("nan"))))
+    relative_strength = gain / loss.replace(0, float("nan"))
+    rsi = 100 - (100 / (1 + relative_strength))
+    rsi = rsi.mask((loss == 0) & (gain > 0), 100.0)
+    rsi = rsi.mask((loss == 0) & (gain == 0), 50.0)
 
     ema12, ema26 = close.ewm(span=12, adjust=False).mean(), close.ewm(span=26, adjust=False).mean()
     macd_line = ema12 - ema26
@@ -70,10 +73,10 @@ def calculate_indicators(candles):
     lowest = low.rolling(14).min()
     highest = high.rolling(14).max()
     stoch_k = 100 * (close-lowest) / (highest-lowest).replace(0, float("nan"))
-    plus_dm = high.diff()
-    minus_dm = -low.diff()
-    plus_dm = plus_dm.where((plus_dm > minus_dm) & (plus_dm > 0), 0.0)
-    minus_dm = minus_dm.where((minus_dm > plus_dm) & (minus_dm > 0), 0.0)
+    up_move = high.diff()
+    down_move = -low.diff()
+    plus_dm = up_move.where((up_move > down_move) & (up_move > 0), 0.0)
+    minus_dm = down_move.where((down_move > up_move) & (down_move > 0), 0.0)
     smooth_tr = tr.ewm(alpha=1/14, adjust=False).mean().replace(0, float("nan"))
     plus_di = 100 * plus_dm.ewm(alpha=1/14, adjust=False).mean() / smooth_tr
     minus_di = 100 * minus_dm.ewm(alpha=1/14, adjust=False).mean() / smooth_tr
