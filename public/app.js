@@ -1,4 +1,5 @@
 const $ = (id) => document.getElementById(id);
+if (window.AICryptoModules) window.AICryptoModules.apply(document);
 let allSignals = [];
 let signalEvents = [];
 let currentFilter = "active";
