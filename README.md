@@ -12,7 +12,7 @@ A mobile-first public crypto signal dashboard with:
 - Public exchange endpoints can rate-limit, fail, or change.
 - GitHub Actions scheduled jobs are best-effort, not guaranteed to run exactly every 5 minutes or 24/7.
 - The scanner is a technical prototype, not a validated profitable strategy.
-- The history file currently stores the latest known state per signal ID; it is not yet an immutable event-by-event audit log.
+- `history.json` stores the latest known state per signal ID; `signal_events.json` separately records observed lifecycle transitions. The event ledger is append-only in scanner logic, but is not tamper-proof storage.
 - The dashboard's level map is not a live candlestick chart.
 - Signals are informational, not trade execution. Users should verify prices, fees and risk independently. No profit or accuracy is guaranteed.
 
@@ -20,7 +20,7 @@ A mobile-first public crypto signal dashboard with:
 - `public/`: PWA frontend.
 - `scanner/scan.py`: market scanner and signal lifecycle updater.
 - `public/data/`: live and historical JSON records.
-- `.github/workflows/scan.yml`: scheduled scanner and automatic archive commit.
+- `.github/workflows/scan.yml`: scheduled scanner and automatic data commit on the default branch. Scheduled runs are best-effort.
 - `.github/workflows/tests.yml`: safe unit tests; does not run the live scanner or modify signal data.
 - `wrangler.toml`: optional Cloudflare Pages configuration.
 
@@ -41,3 +41,8 @@ Edit `scanner/scan.py`:
 - `MIN_RR`: minimum risk/reward ratio.
 
 The scanner may correctly produce zero signals when market conditions do not pass its checks. Do not loosen filters just to increase signal count.
+
+## Data safety
+- If an existing JSON data file is malformed or has an invalid structure, the scanner stops rather than silently replacing it with an empty default.
+- The event ledger records transitions observed between scans; polling can miss brief intraperiod price touches. It is not an exchange execution record.
+- Event records are append-only by application logic, not cryptographically protected against repository administrators or forced history rewrites.
