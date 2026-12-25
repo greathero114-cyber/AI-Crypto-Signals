@@ -31,6 +31,40 @@
       <article class="stat"><span>Entry reached</span><strong id="entriesHit">0</strong></article>
     </section>
 
+    <section class="trading-view" aria-labelledby="tradingViewTitle">
+      <div class="tv-heading">
+        <div><p class="eyebrow">FREE MARKET ANALYSIS</p><h2 id="tradingViewTitle">AI Trading View</h2>
+          <p class="sub">Interactive candlestick chart with free technical indicators.</p></div>
+        <span class="free-pill">FREE TO USE</span>
+      </div>
+      <div class="tv-controls">
+        <label>Coin<select id="tvSymbol"><option>BTCUSDT</option><option>ETHUSDT</option><option>BNBUSDT</option><option>SOLUSDT</option><option>XRPUSDT</option><option>ADAUSDT</option><option>DOGEUSDT</option></select></label>
+        <label>Timeframe<select id="tvInterval"><option value="15m">15 min</option><option value="1h" selected>1 hour</option><option value="4h">4 hours</option><option value="1d">1 day</option><option value="1w">1 week</option></select></label>
+        <button id="tvRefresh" class="tv-refresh" type="button">Refresh chart</button>
+      </div>
+      <div id="tvStatus" class="tv-status" role="status">Loading public market data…</div>
+      <div id="tvChart" class="tv-chart" aria-label="Interactive candlestick market chart"></div>
+      <div class="tv-attribution">Charts powered by <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView Lightweight Charts</a>.</div>
+      <details class="indicator-picker" open>
+        <summary>Free indicators <span>Choose what to display</span></summary>
+        <div class="indicator-options">
+          <label><input type="checkbox" data-indicator="sma" checked> SMA 20</label>
+          <label><input type="checkbox" data-indicator="ema" checked> EMA 20</label>
+          <label><input type="checkbox" data-indicator="bollinger"> Bollinger Bands</label>
+          <label><input type="checkbox" data-indicator="vwap"> VWAP</label>
+          <label><input type="checkbox" data-indicator="rsi" checked> RSI 14</label>
+          <label><input type="checkbox" data-indicator="macd" checked> MACD</label>
+          <label><input type="checkbox" data-indicator="stochastic"> Stochastic</label>
+          <label><input type="checkbox" data-indicator="atr"> ATR</label>
+          <label><input type="checkbox" data-indicator="adx"> ADX</label>
+          <label><input type="checkbox" data-indicator="obv"> OBV</label>
+          <label><input type="checkbox" data-indicator="ichimoku"> Ichimoku</label>
+        </div>
+      </details>
+      <div id="tvReadings" class="indicator-readings"><div class="empty">Indicator readings will appear after the chart loads.</div></div>
+      <p class="tv-disclaimer">Indicator calculations are educational market context, not guaranteed signals. Public exchange data may be delayed, unavailable or rate-limited. This chart does not place trades.</p>
+    </section>
+
     <nav class="tabs" aria-label="Signal filters">
       <button class="tab active" data-filter="active">Active</button>
       <button class="tab" data-filter="all">All history</button>
@@ -48,6 +82,7 @@
   </main>
 
   <footer><span>AI Crypto Signals</span><span>Public beta · No exchange access</span></footer>
+  <script src="https://unpkg.com/lightweight-charts@5.3.0/dist/lightweight-charts.standalone.production.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
