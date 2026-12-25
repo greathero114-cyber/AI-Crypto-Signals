@@ -244,6 +244,19 @@ def update_signal(signal, price):
                 for target in targets
             )):
         return signal
+    entry_level = float(signal["entry"])
+    stop_level = float(signal["stop_loss"])
+    target_levels = [float(target["price"]) for target in targets]
+    if side == "LONG":
+        if stop_level >= entry_level or any(level <= entry_level for level in target_levels):
+            return signal
+        if target_levels != sorted(target_levels):
+            return signal
+    else:
+        if stop_level <= entry_level or any(level >= entry_level for level in target_levels):
+            return signal
+        if target_levels != sorted(target_levels, reverse=True):
+            return signal
     price = float(price)
     signal["last_price"] = price
     signal["updated_at"] = now()
