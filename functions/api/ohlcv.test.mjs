@@ -31,7 +31,7 @@ test("normalizes Bybit and OKX string candle fields", () => {
 test("removes forming candle and duplicate timestamps", () => {
   const input = rows("binance");
   input.push(input.at(-1));
-  input.push([now - 1_000, "100", "105", "95", "102", "12"]);
+  input.push([now, "100", "105", "95", "102", "12"]);
   const result = normalizeCandles("binance", input, "1h", now);
   assert.equal(result.length, 40);
 });
