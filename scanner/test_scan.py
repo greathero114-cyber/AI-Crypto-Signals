@@ -275,8 +275,16 @@ class SignalLifecycleTests(unittest.TestCase):
         malformed.append(invalid_target_flag)
         for signal in malformed:
             with self.subTest(signal=signal):
-                original = json.loads(json.dumps(signal))
-                self.assertEqual(update_signal(signal, 90.0), original)
+                original = dict(signal)
+                original_targets = [dict(target) for target in signal.get("targets", [])] if isinstance(signal.get("targets"), list) else signal.get("targets")
+                self.assertIs(update_signal(signal, 90.0), signal)
+                self.assertEqual(signal.get("side"), original.get("side"))
+                self.assertEqual(signal.get("entry"), original.get("entry"))
+                if isinstance(original.get("stop_loss"), float) and math.isnan(original["stop_loss"]):
+                    self.assertTrue(math.isnan(signal["stop_loss"]))
+                else:
+                    self.assertEqual(signal.get("stop_loss"), original.get("stop_loss"))
+                self.assertEqual(signal.get("targets"), original_targets)
 
     def test_target_not_counted_before_entry(self):
         s = update_signal(self.signal(), 106.0)
