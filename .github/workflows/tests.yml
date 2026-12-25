@@ -38,6 +38,12 @@ jobs:
       - name: Test technical analysis engine
         run: node --test public/analysis.test.cjs
 
+      - name: Check signal filter syntax
+        run: node --check public/signal-filters.js
+
+      - name: Test signal filters
+        run: node --test public/signal-filters.test.cjs
+
       - name: Check module registry syntax
         run: node --check public/modules.js
 
