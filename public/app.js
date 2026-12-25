@@ -236,20 +236,22 @@ function tvApplyIndicators() {
 }
 async function tvLoad() {
   if(!tvInitChart())return;
-  const symbol=$("tvSymbol").value, interval=$("tvInterval").value, status=$("tvStatus");
-  status.textContent="Loading "+symbol+" · "+interval+" public candles…";
+  const exchange=$("tvExchange").value, symbol=$("tvSymbol").value, interval=$("tvInterval").value, status=$("tvStatus");
+  status.textContent="Loading "+exchange.toUpperCase()+" · "+symbol+" · "+interval+" closed public candles…";
   $("tvRefresh").disabled=true;
   try{
-    const response=await fetch("https://api.binance.com/api/v3/klines?symbol="+encodeURIComponent(symbol)+"&interval="+encodeURIComponent(interval)+"&limit=200",{cache:"no-store"});
-    if(!response.ok)throw new Error("Exchange returned HTTP "+response.status);
-    const raw=await response.json();
-    if(!Array.isArray(raw)||raw.length<30)throw new Error("Not enough market candles were returned");
-    tvCandles=raw.slice(0,-1).map(row=>({time:Math.floor(row[0]/1000),open:Number(row[1]),high:Number(row[2]),low:Number(row[3]),close:Number(row[4]),volume:Number(row[5])}));
-    if(tvCandles.some(x=>![x.open,x.high,x.low,x.close,x.volume].every(Number.isFinite)||x.close<=0||x.volume<0))throw new Error("Invalid candle data received");
+    const query=new URLSearchParams({exchange,symbol,interval,limit:"200"});
+    const response=await fetch("/api/ohlcv?"+query.toString(),{cache:"no-store"});
+    const payload=await response.json();
+    if(!response.ok)throw new Error(payload.error||("Market data HTTP "+response.status));
+    if(!Array.isArray(payload.candles)||payload.candles.length<30)throw new Error("Not enough closed candles were returned");
+    tvCandles=payload.candles.map(row=>({time:Number(row.time),open:Number(row.open),high:Number(row.high),low:Number(row.low),close:Number(row.close),volume:Number(row.volume)}));
+    if(tvCandles.some(x=>![x.time,x.open,x.high,x.low,x.close,x.volume].every(Number.isFinite)||x.time<=0||Math.min(x.open,x.high,x.low,x.close)<=0||x.volume<0||x.high<Math.max(x.open,x.close,x.low)||x.low>Math.min(x.open,x.close,x.high)))throw new Error("Invalid candle data received");
+    for(let i=1;i<tvCandles.length;i++)if(tvCandles[i].time<=tvCandles[i-1].time)throw new Error("Candle timestamps are not strictly increasing");
     tvCandleSeries.setData(tvCandles);
     tvApplyIndicators();
     tvChart.timeScale().fitContent();
-    status.textContent=symbol+" · "+interval+" · "+tvCandles.length+" closed candles · Source: Binance public data";
+    status.textContent=exchange.toUpperCase()+" · "+symbol+" · "+interval+" · "+tvCandles.length+" closed candles · public spot data";
   }catch(error){status.textContent="Chart data unavailable: "+error.message+". Try again later."; }
   finally{$("tvRefresh").disabled=false;}
 }
