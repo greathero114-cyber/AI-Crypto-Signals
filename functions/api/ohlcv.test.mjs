@@ -94,3 +94,49 @@ test("API returns normalized data from a mocked public venue response", async ()
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("API fails safely when an exchange is unavailable or returns malformed data", async () => {
+  const originalFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = async () => new Response("upstream unavailable", { status: 503 });
+    let response = await onRequest({ request: new Request("https://example.test/api/ohlcv?exchange=binance") });
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { error: "Exchange temporarily unavailable" });
+
+    globalThis.fetch = async () => new Response("not-json", { status: 200 });
+    response = await onRequest({ request: new Request("https://example.test/api/ohlcv?exchange=binance") });
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { error: "Market data could not be validated. Please retry later." });
+
+    globalThis.fetch = async () => new Response(JSON.stringify({ retCode: 10001, result: { list: [] } }), { status: 200 });
+    response = await onRequest({ request: new Request("https://example.test/api/ohlcv?exchange=bybit") });
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { error: "Market data could not be validated. Please retry later." });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("API clamps oversized limits and rejects too-small limits safely", async () => {
+  const originalFetch = globalThis.fetch;
+  const nowActual = Date.now();
+  const payload = Array.from({ length: 200 }, (_, i) => [nowActual - (202 - i) * 3_600_000, "100", "105", "95", "102", "12"]);
+  let requestedUrl;
+  try {
+    globalThis.fetch = async url => {
+      requestedUrl = new URL(url);
+      return new Response(JSON.stringify(payload), { status: 200 });
+    };
+    const response = await onRequest({ request: new Request("https://example.test/api/ohlcv?exchange=binance&limit=9999") });
+    assert.equal(response.status, 200);
+    assert.equal(requestedUrl.searchParams.get("limit"), "200");
+    assert.equal((await response.json()).count, 200);
+
+    const smallResponse = await onRequest({ request: new Request("https://example.test/api/ohlcv?exchange=binance&limit=1") });
+    assert.equal(smallResponse.status, 200);
+    assert.equal(requestedUrl.searchParams.get("limit"), "30");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
