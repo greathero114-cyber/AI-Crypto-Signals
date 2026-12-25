@@ -140,3 +140,19 @@ test("API clamps oversized limits and rejects too-small limits safely", async ()
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("rejects non-positive, unsafe and malformed candle timestamps", () => {
+  const base = rows("binance");
+  const negative = base.map(row => row.slice());
+  negative[0][0] = -3_600_000;
+  assert.throws(() => normalizeCandles("binance", negative, "1h", now), /timestamp/);
+
+  const unsafe = base.map(row => row.slice());
+  unsafe[0][0] = Number.MAX_SAFE_INTEGER + 1;
+  assert.throws(() => normalizeCandles("binance", unsafe, "1h", now), /timestamp/);
+
+  const malformed = base.map(row => row.slice());
+  malformed[0] = [malformed[0][0], "100", "105"];
+  assert.throws(() => normalizeCandles("binance", malformed, "1h", now));
+});
