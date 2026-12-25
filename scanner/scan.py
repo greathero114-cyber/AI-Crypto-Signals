@@ -162,7 +162,9 @@ def valid_ohlcv(df):
         return False
     if "timestamp" in df.columns:
         stamps = pd.to_numeric(df["timestamp"], errors="coerce")
-        if stamps.isna().any() or stamps.duplicated().any() or not stamps.is_monotonic_increasing:
+        if (stamps.isna().any() or not all(math.isfinite(float(value)) for value in stamps)
+                or (stamps <= 0).any() or stamps.duplicated().any()
+                or not stamps.is_monotonic_increasing):
             return False
     return True
 
