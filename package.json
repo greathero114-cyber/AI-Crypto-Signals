@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:market-api": "node --test functions/api/ohlcv.test.mjs"
+    "test:market-api": "node --test functions/api/ohlcv.test.mjs",
+    "test:chart-data": "node --test public/chart-data.test.cjs"
   }
 }
