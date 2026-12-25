@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from scanner.scan import create_candidate, read_json, supported_spot_market, update_signal, valid_price, valid_ohlcv
+from scanner.scan import create_candidate, read_json, supported_spot_market, update_signal, valid_price, valid_ohlcv, ticker_is_fresh
 
 
 class MarketUniverseTests(unittest.TestCase):
@@ -36,6 +36,22 @@ class MarketUniverseTests(unittest.TestCase):
         self.assertFalse(supported_spot_market(self.market(base="BTCUP")))
         self.assertFalse(supported_spot_market(self.market(base="ETH3L")))
 
+
+
+class TickerFreshnessTests(unittest.TestCase):
+    def test_accepts_recent_ticker(self):
+        self.assertTrue(ticker_is_fresh({"last": 100, "timestamp": 9500}, now_ms=10000))
+
+    def test_rejects_stale_ticker(self):
+        self.assertFalse(ticker_is_fresh({"last": 100, "timestamp": 1}, now_ms=400000))
+
+    def test_rejects_future_or_invalid_timestamp(self):
+        self.assertFalse(ticker_is_fresh({"last": 100, "timestamp": 200000}, now_ms=100000))
+        self.assertFalse(ticker_is_fresh({"last": 100, "timestamp": "bad"}, now_ms=100000))
+
+    def test_missing_timestamp_remains_compatible_but_requires_valid_price(self):
+        self.assertTrue(ticker_is_fresh({"last": 100}))
+        self.assertFalse(ticker_is_fresh({"last": 0}))
 
 
 class InputValidationTests(unittest.TestCase):
