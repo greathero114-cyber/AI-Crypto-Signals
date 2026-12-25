@@ -234,11 +234,15 @@ def update_signal(signal, price):
     if not valid_price(signal.get("entry")) or not valid_price(signal.get("stop_loss")):
         return signal
     targets = signal.get("targets")
-    if not isinstance(targets, list) or any(
-        not isinstance(target, dict) or not valid_price(target.get("price"))
-        or not isinstance(target.get("hit", False), bool)
-        for target in targets
-    ):
+    valid_statuses = {"WAITING", "ENTRY_HIT", "TARGET_HIT", "STOP_LOSS", "TARGETS_COMPLETE", "EXPIRED", "CANCELLED"}
+    if (not isinstance(signal.get("entry_hit"), bool)
+            or signal.get("status") not in valid_statuses
+            or not isinstance(targets, list) or not targets
+            or any(
+                not isinstance(target, dict) or not valid_price(target.get("price"))
+                or not isinstance(target.get("hit", False), bool)
+                for target in targets
+            )):
         return signal
     price = float(price)
     signal["last_price"] = price
