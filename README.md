@@ -46,3 +46,6 @@ The scanner may correctly produce zero signals when market conditions do not pas
 - If an existing JSON data file is malformed or has an invalid structure, the scanner stops rather than silently replacing it with an empty default.
 - The event ledger records transitions observed between scans; polling can miss brief intraperiod price touches. It is not an exchange execution record.
 - Event records are append-only by application logic, not cryptographically protected against repository administrators or forced history rewrites.
+
+
+Scanner input safety: candidate generation rejects non-finite or non-positive prices, malformed OHLCV rows, negative volume, impossible candle ranges, and duplicate or out-of-order timestamps. These checks are covered by the scanner unit tests.
