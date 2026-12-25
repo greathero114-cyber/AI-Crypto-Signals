@@ -79,7 +79,7 @@ def valid_ohlcv(df):
     if df is None or not set(required).issubset(df.columns) or len(df) < 2:
         return False
     values = df[required].apply(pd.to_numeric, errors="coerce")
-    if values.isna().any().any() or not values.applymap(math.isfinite).all().all():
+    if values.isna().any().any() or not all(math.isfinite(float(value)) for value in values.to_numpy().ravel()):
         return False
     if (values[["open", "high", "low", "close"]] <= 0).any().any():
         return False
