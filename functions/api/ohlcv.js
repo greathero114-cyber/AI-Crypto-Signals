@@ -35,7 +35,15 @@ export function normalizeCandles(exchange, rows, interval, now = Date.now()) {
   const unique = [];
   let previousStart = null;
   for (const candle of candles) {
-    if (previousStart === candle._start) continue;
+    if (previousStart === candle._start) {
+      const previous = unique.at(-1);
+      if (previous.open !== candle.open || previous.high !== candle.high
+          || previous.low !== candle.low || previous.close !== candle.close
+          || previous.volume !== candle.volume) {
+        throw new Error("Conflicting candles share a timestamp");
+      }
+      continue;
+    }
     const { _start, ...publicCandle } = candle;
     unique.push(publicCandle);
     previousStart = _start;
