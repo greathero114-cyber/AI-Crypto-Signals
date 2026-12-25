@@ -4,6 +4,7 @@ let allSignals = [];
 let signalEvents = [];
 let currentFilter = "active";
 let currentExchangeFilter = "all";
+const signalFilters = window.AICryptoSignalFilters;
 
 function fmt(value) {
   if (value === null || value === undefined || value === "") return "—";
@@ -84,10 +85,7 @@ function level(label,value,status,extra){
 }
 function render(){
   const root=$("signals");root.innerHTML="";
-  let list=allSignals;
-  if(currentExchangeFilter!=="all")list=list.filter(s=>s.exchange===currentExchangeFilter);
-  if(currentFilter==="active")list=list.filter(s=>!["STOP_LOSS","TARGETS_COMPLETE","EXPIRED","CANCELLED"].includes(s.status));
-  if(currentFilter==="closed")list=list.filter(s=>["STOP_LOSS","TARGETS_COMPLETE","EXPIRED","CANCELLED"].includes(s.status));
+  let list=signalFilters?signalFilters.filterSignals(allSignals,currentFilter,currentExchangeFilter):allSignals;
   if(!list.length){root.innerHTML='<div class="empty"><h2>No signals to show</h2><p>No verified signals are currently available for this view. We will not invent trades to fill the screen.</p></div>';return;}
   list.slice().sort((a,b)=>new Date(b.updated_at||b.created_at)-new Date(a.updated_at||a.created_at)).forEach(s=>root.append(card(s)));
 }
@@ -110,7 +108,7 @@ async function load(){
     const exchangeSelect=$("exchangeFilter");
     if(exchangeSelect){
       const selected=exchangeSelect.value||currentExchangeFilter;
-      const exchanges=[...new Set(allSignals.map(s=>s.exchange).filter(Boolean))].sort();
+      const exchanges=signalFilters?signalFilters.availableExchanges(allSignals):[...new Set(allSignals.map(s=>s.exchange).filter(Boolean))].sort();
       exchangeSelect.replaceChildren();
       const allOption=document.createElement("option");allOption.value="all";allOption.textContent="All exchanges";exchangeSelect.append(allOption);
       exchanges.forEach(exchange=>{const option=document.createElement("option");option.value=exchange;option.textContent=exchange;exchangeSelect.append(option);});
