@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from scanner.scan import create_candidate, read_json, supported_spot_market, update_signal, valid_price, valid_ohlcv, ticker_is_fresh
+from scanner.scan import create_candidate, read_json, supported_spot_market, update_signal, valid_price, valid_ohlcv, ticker_is_fresh, index_signals, validate_event_records
 
 
 class MarketUniverseTests(unittest.TestCase):
@@ -221,6 +221,26 @@ class SignalEventLedgerTests(unittest.TestCase):
         self.assertEqual(build_signal_events({"signal-1": legacy}, {"signal-1": legacy}), [])
 
 
+
+
+class DataIntegrityTests(unittest.TestCase):
+    def test_signal_index_rejects_duplicate_ids(self):
+        records = [{"id": "same"}, {"id": "same"}]
+        with self.assertRaisesRegex(RuntimeError, "duplicate signal ID"):
+            index_signals(records, "live")
+
+    def test_signal_index_accepts_unique_records(self):
+        result = index_signals([{"id": "a"}, {"id": "b"}], "history")
+        self.assertEqual(set(result), {"a", "b"})
+
+    def test_event_ledger_rejects_duplicate_ids(self):
+        events = [{"event_id": "e1"}, {"event_id": "e1"}]
+        with self.assertRaisesRegex(RuntimeError, "duplicate event ID"):
+            validate_event_records(events)
+
+    def test_event_ledger_rejects_malformed_records(self):
+        with self.assertRaisesRegex(RuntimeError, "invalid record"):
+            validate_event_records([{"type": "TARGET_HIT"}])
 
 
 class SafeDataReadTests(unittest.TestCase):
