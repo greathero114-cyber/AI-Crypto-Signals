@@ -360,10 +360,21 @@ def validate_event_records(events):
     for event in events:
         event_id = event.get("event_id") if isinstance(event, dict) else None
         required_fields = ("signal_id", "event_type", "occurred_at")
+        valid_event_types = {
+            "SIGNAL_CREATED", "ENTRY_HIT", "TARGET_HIT", "STOP_LOSS",
+            "TARGETS_COMPLETE", "SIGNAL_EXPIRED", "SIGNAL_CANCELLED", "STATUS_CHANGED",
+        }
         if (not isinstance(event_id, str) or not event_id.strip()
                 or any(not isinstance(event.get(key), str) or not event[key].strip()
-                       for key in required_fields)):
+                       for key in required_fields)
+                or event.get("event_type") not in valid_event_types):
             raise RuntimeError("Refusing to continue: event ledger contains an invalid record")
+        try:
+            occurred = datetime.fromisoformat(event["occurred_at"].replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise RuntimeError("Refusing to continue: event timestamp is invalid") from exc
+        if occurred.tzinfo is None or occurred.utcoffset() is None:
+            raise RuntimeError("Refusing to continue: event timestamp has no timezone")
         if event_id in seen:
             raise RuntimeError("Refusing to continue: duplicate event ID in ledger")
         seen.add(event_id)
