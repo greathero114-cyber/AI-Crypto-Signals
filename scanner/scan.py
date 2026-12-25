@@ -91,6 +91,8 @@ def rsi(series, period=14):
 
 def valid_price(value):
     """Return whether an exchange price is a finite positive number."""
+    if isinstance(value, bool):
+        return False
     try:
         price = float(value)
     except (TypeError, ValueError):
