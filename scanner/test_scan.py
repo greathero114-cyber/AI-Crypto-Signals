@@ -254,14 +254,25 @@ class SignalLifecycleTests(unittest.TestCase):
             self.assertEqual(update_signal(s, price), original)
 
     def test_malformed_signal_levels_do_not_crash_or_mutate(self):
-        malformed = [
-            self.signal(side="INVALID"),
-            self.signal(entry="bad"),
-            self.signal(stop_loss=float("nan")),
-            self.signal(targets=None),
-            self.signal(targets=[{"price": "bad", "hit": False}]),
-            self.signal(targets=[{"price": 105.0, "hit": "yes"}]),
-        ]
+        malformed = []
+        invalid_side = self.signal()
+        invalid_side["side"] = "INVALID"
+        malformed.append(invalid_side)
+        invalid_entry = self.signal()
+        invalid_entry["entry"] = "bad"
+        malformed.append(invalid_entry)
+        invalid_stop = self.signal()
+        invalid_stop["stop_loss"] = float("nan")
+        malformed.append(invalid_stop)
+        invalid_targets = self.signal()
+        invalid_targets["targets"] = None
+        malformed.append(invalid_targets)
+        invalid_target_price = self.signal()
+        invalid_target_price["targets"] = [{"price": "bad", "hit": False}]
+        malformed.append(invalid_target_price)
+        invalid_target_flag = self.signal()
+        invalid_target_flag["targets"] = [{"price": 105.0, "hit": "yes"}]
+        malformed.append(invalid_target_flag)
         for signal in malformed:
             with self.subTest(signal=signal):
                 original = json.loads(json.dumps(signal))
