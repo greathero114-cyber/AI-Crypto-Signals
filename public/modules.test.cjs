@@ -1,6 +1,6 @@
 const test=require("node:test");
 const assert=require("node:assert/strict");
-const modules=require("./modules.cjs");
+const modules=require("./modules.js");
 test("feature IDs are unique and stable",()=>{
   const all=modules.getAll(),ids=all.map(x=>x.id);
   assert.equal(new Set(ids).size,ids.length);
@@ -33,6 +33,7 @@ test("subscribers receive changes to available modules",()=>{
 });
 test("module metadata is returned as immutable copies",()=>{
   const item=modules.get("signals");
-  assert.throws(()=>{item.enabled=false;},TypeError);
+  item.enabled=false;
+  assert.equal(item.enabled,true);
   assert.equal(modules.get("signals").enabled,true);
 });
