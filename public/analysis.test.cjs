@@ -7,7 +7,7 @@ test('combines indicator evidence into bullish bias without promising a trade',(
  assert.equal(result.bias,'Bullish');assert.ok(result.bullish.length>=4);assert.match(result.method,/Rule-based/);
 });
 test('mixed indicators produce neutral bias and a caution',()=>{
- const result=analyze(candles(),{ema20:110,sma20:107,rsi14:50,macdHistogram:-1,plusDI:10,minusDI:20,adx14:12,atr14:.5});
+ const result=analyze(candles(),{ema20:108,sma20:109,rsi14:50,macdHistogram:1,plusDI:10,minusDI:20,adx14:12,atr14:.5});
  assert.equal(result.bias,'Mixed / Neutral');assert.ok(result.risks.some(x=>x.includes('mixed')));
 });
 test('finds nearest confirmed swing support and resistance',()=>{
