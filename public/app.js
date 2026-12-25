@@ -131,6 +131,7 @@ async function load(){
 let tvChart = null;
 let tvCandleSeries = null;
 let tvCandles = [];
+let tvRequestId = 0;
 let tvIndicatorSeries = {};
 let tvLastSnapshot = null;
 let tvResizeObserver = null;
@@ -236,24 +237,32 @@ function tvApplyIndicators() {
 }
 async function tvLoad() {
   if(!tvInitChart())return;
+  const requestId=++tvRequestId;
   const exchange=$("tvExchange").value, symbol=$("tvSymbol").value, interval=$("tvInterval").value, status=$("tvStatus");
   status.textContent="Loading "+exchange.toUpperCase()+" · "+symbol+" · "+interval+" closed public candles…";
   $("tvRefresh").disabled=true;
+  tvCandles=[];
+  tvCandleSeries.setData([]);
+  Object.values(tvIndicatorSeries).forEach(series=>tvChart.removeSeries(series));
+  tvIndicatorSeries={};
+  $("tvReadings").replaceChildren();
+  $("tvAnalysis").textContent="Analysis will appear when market candles load.";
   try{
     const query=new URLSearchParams({exchange,symbol,interval,limit:"200"});
     const response=await fetch("/api/ohlcv?"+query.toString(),{cache:"no-store"});
     const payload=await response.json();
+    if(requestId!==tvRequestId)return;
     if(!response.ok)throw new Error(payload.error||("Market data HTTP "+response.status));
-    if(!Array.isArray(payload.candles)||payload.candles.length<30)throw new Error("Not enough closed candles were returned");
-    tvCandles=payload.candles.map(row=>({time:Number(row.time),open:Number(row.open),high:Number(row.high),low:Number(row.low),close:Number(row.close),volume:Number(row.volume)}));
-    if(tvCandles.some(x=>![x.time,x.open,x.high,x.low,x.close,x.volume].every(Number.isFinite)||x.time<=0||Math.min(x.open,x.high,x.low,x.close)<=0||x.volume<0||x.high<Math.max(x.open,x.close,x.low)||x.low>Math.min(x.open,x.close,x.high)))throw new Error("Invalid candle data received");
-    for(let i=1;i<tvCandles.length;i++)if(tvCandles[i].time<=tvCandles[i-1].time)throw new Error("Candle timestamps are not strictly increasing");
+    tvCandles=window.AICryptoChartData.normalizeCandles(payload);
     tvCandleSeries.setData(tvCandles);
     tvApplyIndicators();
     tvChart.timeScale().fitContent();
     status.textContent=exchange.toUpperCase()+" · "+symbol+" · "+interval+" · "+tvCandles.length+" closed candles · public spot data";
-  }catch(error){status.textContent="Chart data unavailable: "+error.message+". Try again later."; }
-  finally{$("tvRefresh").disabled=false;}
+  }catch(error){
+    if(requestId===tvRequestId)status.textContent="Chart data unavailable: "+error.message+". Try again later.";
+  }finally{
+    if(requestId===tvRequestId)$("tvRefresh").disabled=false;
+  }
 }
 document.querySelectorAll("[data-indicator]").forEach(input=>input.addEventListener("change",tvApplyIndicators));
 if($("tvRefresh"))$("tvRefresh").addEventListener("click",tvLoad);
