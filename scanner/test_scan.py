@@ -67,11 +67,23 @@ class TickerFreshnessTests(unittest.TestCase):
     def test_missing_timestamp_remains_compatible_but_requires_valid_price(self):
         self.assertTrue(ticker_is_fresh({"last": 100}))
         self.assertFalse(ticker_is_fresh({"last": 0}))
+        self.assertFalse(ticker_is_fresh({"last": True}))
+
+    def test_rejects_nonfinite_and_boolean_timestamps(self):
+        for stamp in (True, False, float("nan"), float("inf"), -float("inf"), 0, -1):
+            self.assertFalse(ticker_is_fresh({"last": 100, "timestamp": stamp}, now_ms=100000))
+
+    def test_enforces_staleness_and_future_skew_boundaries(self):
+        now_ms = 100000
+        self.assertTrue(ticker_is_fresh({"last": 100, "timestamp": now_ms - 300000}, now_ms=now_ms))
+        self.assertFalse(ticker_is_fresh({"last": 100, "timestamp": now_ms - 300001}, now_ms=now_ms))
+        self.assertTrue(ticker_is_fresh({"last": 100, "timestamp": now_ms + 60000}, now_ms=now_ms))
+        self.assertFalse(ticker_is_fresh({"last": 100, "timestamp": now_ms + 60001}, now_ms=now_ms))
 
 
 class InputValidationTests(unittest.TestCase):
     def test_valid_price_rejects_nonfinite_and_nonpositive_values(self):
-        for value in (None, "bad", 0, -1, float("nan"), float("inf"), -float("inf")):
+        for value in (None, "bad", True, False, 0, -1, float("nan"), float("inf"), -float("inf")):
             self.assertFalse(valid_price(value), value)
         self.assertTrue(valid_price("0.00001"))
 
