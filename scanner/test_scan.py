@@ -138,6 +138,14 @@ class InputValidationTests(unittest.TestCase):
         unordered.loc[2, "timestamp"] = -1
         self.assertFalse(valid_ohlcv(unordered))
 
+    def test_ohlcv_rejects_nonpositive_and_nonfinite_timestamps(self):
+        base = CandidateGenerationTests().candles()
+        base["timestamp"] = range(1, len(base) + 1)
+        for invalid in (0, -1, float("nan"), float("inf"), -float("inf"), "bad"):
+            bad = base.copy()
+            bad.loc[3, "timestamp"] = invalid
+            self.assertFalse(valid_ohlcv(bad), invalid)
+
 
 class FreeIndicatorTests(unittest.TestCase):
     def candles(self, count=80):
