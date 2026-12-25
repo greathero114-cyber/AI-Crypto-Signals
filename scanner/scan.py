@@ -15,9 +15,9 @@ LIVE_FILE = DATA / "signals.json"
 HISTORY_FILE = DATA / "history.json"
 EVENTS_FILE = DATA / "signal_events.json"
 
-EXCHANGES = ["binance", "bybit", "okx"]
+EXCHANGES = ["binance", "bybit", "okx", "bitget", "kucoin", "gateio", "mexc", "htx", "bingx", "coinex"]
 TIMEFRAME = "1h"
-MAX_SYMBOLS_PER_EXCHANGE = 35
+MAX_SYMBOLS_PER_EXCHANGE = 15
 MIN_QUOTE_VOLUME_USDT = 2_000_000
 MIN_RR = 2.0
 HISTORY_LIMIT = 5000
@@ -302,6 +302,8 @@ def build_signal_events(previous_signals, current_signals, existing_events=None)
 def fetch_exchange(exchange_id):
     cls = getattr(ccxt, exchange_id)
     ex = cls({"enableRateLimit": True, "timeout": 20000})
+    if not ex.has.get("fetchTickers") or not ex.has.get("fetchOHLCV"):
+        raise RuntimeError(f"{exchange_id} does not support the required public ticker/OHLCV methods")
     ex.load_markets()
     tickers = ex.fetch_tickers()
     candidates = []
