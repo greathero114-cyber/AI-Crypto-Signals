@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from scanner.scan import create_candidate, read_json, supported_spot_market, update_signal
+from scanner.scan import create_candidate, read_json, supported_spot_market, update_signal, valid_price, valid_ohlcv
 
 
 class MarketUniverseTests(unittest.TestCase):
@@ -36,6 +36,37 @@ class MarketUniverseTests(unittest.TestCase):
         self.assertFalse(supported_spot_market(self.market(base="BTCUP")))
         self.assertFalse(supported_spot_market(self.market(base="ETH3L")))
 
+
+
+class InputValidationTests(unittest.TestCase):
+    def test_valid_price_rejects_nonfinite_and_nonpositive_values(self):
+        for value in (None, "bad", 0, -1, float("nan"), float("inf"), -float("inf")):
+            self.assertFalse(valid_price(value), value)
+        self.assertTrue(valid_price("0.00001"))
+
+    def test_ohlcv_rejects_nan_negative_volume_and_impossible_ranges(self):
+        base = CandidateGenerationTests().candles()
+        self.assertTrue(valid_ohlcv(base))
+        bad = base.copy()
+        bad.loc[0, "close"] = float("nan")
+        self.assertFalse(valid_ohlcv(bad))
+        bad = base.copy()
+        bad.loc[0, "volume"] = -1
+        self.assertFalse(valid_ohlcv(bad))
+        bad = base.copy()
+        bad.loc[0, "high"] = 1
+        self.assertFalse(valid_ohlcv(bad))
+
+    def test_ohlcv_rejects_duplicate_or_out_of_order_timestamps(self):
+        base = CandidateGenerationTests().candles()
+        base["timestamp"] = range(len(base))
+        self.assertTrue(valid_ohlcv(base))
+        duplicate = base.copy()
+        duplicate.loc[2, "timestamp"] = duplicate.loc[1, "timestamp"]
+        self.assertFalse(valid_ohlcv(duplicate))
+        unordered = base.copy()
+        unordered.loc[2, "timestamp"] = -1
+        self.assertFalse(valid_ohlcv(unordered))
 
 
 class CandidateGenerationTests(unittest.TestCase):
@@ -105,6 +136,12 @@ class SignalLifecycleTests(unittest.TestCase):
     def test_short_stop_loss_closes_signal(self):
         s = update_signal(self.signal("SHORT"), 106.0)
         self.assertEqual(s["status"], "STOP_LOSS")
+
+    def test_invalid_price_does_not_mutate_signal(self):
+        s = self.signal()
+        original = json.loads(json.dumps(s))
+        for price in (float("nan"), float("inf"), 0, -1):
+            self.assertEqual(update_signal(s, price), original)
 
     def test_target_not_counted_before_entry(self):
         s = update_signal(self.signal(), 106.0)
