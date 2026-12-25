@@ -37,3 +37,9 @@ jobs:
 
       - name: Test technical analysis engine
         run: node --test public/analysis.test.cjs
+
+      - name: Check module registry syntax
+        run: node --check public/modules.js
+
+      - name: Test module registry
+        run: node --test public/modules.test.cjs
