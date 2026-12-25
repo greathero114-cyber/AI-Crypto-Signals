@@ -399,6 +399,25 @@ class DataIntegrityTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "incomplete"):
             validate_signal_records([record], "live")
 
+    def test_signal_record_validation_rejects_inconsistent_lifecycle_flags(self):
+        base = {"id": "s1", "exchange": "binance", "symbol": "BTC/USDT",
+                "side": "LONG", "status": "WAITING", "created_at": "2026-01-01T00:00:00+00:00",
+                "entry": 100, "stop_loss": 95, "entry_hit": False,
+                "targets": [{"price": 105, "hit": False}, {"price": 110, "hit": False}]}
+        cases = []
+        bad_flag = dict(base, entry_hit="false")
+        cases.append(bad_flag)
+        status_without_entry = dict(base, status="TARGET_HIT")
+        cases.append(status_without_entry)
+        completed_early = dict(base, status="TARGETS_COMPLETE", entry_hit=True)
+        cases.append(completed_early)
+        target_without_hit = dict(base, status="TARGET_HIT", entry_hit=True)
+        cases.append(target_without_hit)
+        for record in cases:
+            with self.subTest(record=record):
+                with self.assertRaises(RuntimeError):
+                    validate_signal_records([record], "live")
+
     def test_signal_record_validation_rejects_invalid_state_and_targets(self):
         base = {"id": "s1", "exchange": "binance", "symbol": "BTC/USDT",
                 "side": "LONG", "status": "WAITING", "created_at": "2026-01-01T00:00:00+00:00",
