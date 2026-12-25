@@ -8,7 +8,7 @@ from unittest.mock import patch
 import pandas as pd
 import ccxt
 
-from scanner.scan import EXCHANGES, create_candidate, read_json, write_json, supported_spot_market, update_signal, valid_price, valid_quote_volume, valid_ohlcv, ticker_is_fresh, index_signals, validate_event_records
+from scanner.scan import EXCHANGES, create_candidate, read_json, write_json, supported_spot_market, update_signal, valid_price, valid_quote_volume, ticker_quote_volume_usdt, valid_ohlcv, ticker_is_fresh, index_signals, validate_event_records
 from scanner.indicators import INDICATOR_REGISTRY, calculate_indicators
 
 
@@ -54,6 +54,23 @@ class MarketUniverseTests(unittest.TestCase):
 
 
 class QuoteVolumeValidationTests(unittest.TestCase):
+    def test_prefers_valid_quote_volume(self):
+        self.assertEqual(ticker_quote_volume_usdt({"quoteVolume": "2500000", "baseVolume": 1, "last": 1}), 2500000.0)
+
+    def test_derives_quote_volume_from_valid_base_volume_and_price(self):
+        self.assertEqual(ticker_quote_volume_usdt({"quoteVolume": None, "baseVolume": "25", "last": "100000"}), 2500000.0)
+
+    def test_rejects_malformed_fallback_fields_without_raising(self):
+        invalid = [
+            {"quoteVolume": None, "baseVolume": "bad", "last": "100"},
+            {"quoteVolume": None, "baseVolume": 25, "last": "bad"},
+            {"quoteVolume": None, "baseVolume": True, "last": 100},
+            {"quoteVolume": None, "baseVolume": 25, "last": False},
+            None,
+        ]
+        for ticker in invalid:
+            self.assertIsNone(ticker_quote_volume_usdt(ticker), ticker)
+
     def test_accepts_finite_nonnegative_quote_volume(self):
         for value in (0, 1, "2500000.5"):
             self.assertTrue(valid_quote_volume(value), value)
