@@ -15,7 +15,7 @@ LIVE_FILE = DATA / "signals.json"
 HISTORY_FILE = DATA / "history.json"
 EVENTS_FILE = DATA / "signal_events.json"
 
-EXCHANGES = ["binance", "bybit", "okx", "bitget", "kucoin", "gateio", "mexc", "htx", "bingx", "coinex"]
+EXCHANGES = ["binance", "bybit", "okx", "bitget", "kucoin", "gate", "mexc", "htx", "bingx", "coinex"]
 TIMEFRAME = "1h"
 MAX_SYMBOLS_PER_EXCHANGE = 15
 MIN_QUOTE_VOLUME_USDT = 2_000_000
