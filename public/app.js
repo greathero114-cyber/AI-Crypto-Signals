@@ -258,6 +258,7 @@ async function tvLoad() {
 document.querySelectorAll("[data-indicator]").forEach(input=>input.addEventListener("change",tvApplyIndicators));
 if($("tvRefresh"))$("tvRefresh").addEventListener("click",tvLoad);
 if($("tvSymbol"))$("tvSymbol").addEventListener("change",tvLoad);
+if($("tvExchange"))$("tvExchange").addEventListener("change",tvLoad);
 if($("tvInterval"))$("tvInterval").addEventListener("change",tvLoad);
 if($("tvChart"))tvLoad();
 
