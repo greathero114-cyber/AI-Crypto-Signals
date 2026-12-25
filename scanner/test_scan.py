@@ -253,6 +253,20 @@ class SignalLifecycleTests(unittest.TestCase):
         for price in (float("nan"), float("inf"), 0, -1):
             self.assertEqual(update_signal(s, price), original)
 
+    def test_malformed_signal_levels_do_not_crash_or_mutate(self):
+        malformed = [
+            self.signal(side="INVALID"),
+            self.signal(entry="bad"),
+            self.signal(stop_loss=float("nan")),
+            self.signal(targets=None),
+            self.signal(targets=[{"price": "bad", "hit": False}]),
+            self.signal(targets=[{"price": 105.0, "hit": "yes"}]),
+        ]
+        for signal in malformed:
+            with self.subTest(signal=signal):
+                original = json.loads(json.dumps(signal))
+                self.assertEqual(update_signal(signal, 90.0), original)
+
     def test_target_not_counted_before_entry(self):
         s = update_signal(self.signal(), 106.0)
         self.assertFalse(s["entry_hit"])
