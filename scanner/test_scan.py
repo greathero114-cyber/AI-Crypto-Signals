@@ -459,6 +459,17 @@ class DataIntegrityTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "invalid record"):
                     validate_event_records([{"event_id": event_id}])
 
+    def test_event_ledger_rejects_unknown_types_and_invalid_timestamps(self):
+        base = {"event_id": "e1", "signal_id": "s1", "event_type": "SIGNAL_CREATED",
+                "occurred_at": "2026-01-01T00:00:00+00:00"}
+        for key, value in (("event_type", "UNKNOWN_EVENT"),
+                           ("occurred_at", "not-a-date"),
+                           ("occurred_at", "2026-01-01T00:00:00")):
+            record = dict(base, **{key: value})
+            with self.subTest(key=key, value=value):
+                with self.assertRaises(RuntimeError):
+                    validate_event_records([record])
+
     def test_event_ledger_rejects_missing_required_fields(self):
         for missing in ("signal_id", "event_type", "occurred_at"):
             record = {"event_id": "e1", "signal_id": "s1", "event_type": "SIGNAL_CREATED",
