@@ -49,6 +49,11 @@ test("rejects invalid OHLCV and insufficient closed history", () => {
   assert.throws(() => normalizeCandles("binance", rows("binance", 10), "1h", now), /Not enough/);
 });
 
+test("rejects stale closed candle history", () => {
+  const stale = rows("binance").map(row => [row[0] - 6 * 3_600_000, ...row.slice(1)]);
+  assert.throws(() => normalizeCandles("binance", stale, "1h", now), /Latest closed candle is stale/);
+});
+
 test("API validates exchange, symbol, timeframe and method before fetching", async () => {
   const call = (query, method = "GET") => onRequest({ request: new Request("https://example.test/api/ohlcv?" + query, { method }) });
   assert.equal((await call("exchange=unknown")).status, 400);
