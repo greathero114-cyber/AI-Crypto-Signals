@@ -36,6 +36,12 @@ test("removes forming candle and duplicate timestamps", () => {
   assert.equal(result.length, 40);
 });
 
+test("rejects conflicting candles with the same timestamp", () => {
+  const input = rows("binance");
+  input.push([input.at(-1)[0], "100", "106", "95", "102", "12"]);
+  assert.throws(() => normalizeCandles("binance", input, "1h", now), /Conflicting candles/);
+});
+
 test("rejects invalid OHLCV and insufficient closed history", () => {
   const invalid = rows("binance");
   invalid[0] = [invalid[0][0], "100", "90", "95", "102", "12"];
