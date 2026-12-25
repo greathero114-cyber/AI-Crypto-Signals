@@ -204,6 +204,15 @@ function tvRenderReadings(snapshot) {
   groups.forEach(([id,items])=>{const control=document.querySelector('[data-indicator="'+id+'"]');if(control&&control.checked)selected.push(...items);});
   selected.forEach(([label,value])=>{const item=document.createElement("div");item.className="indicator-value";const name=document.createElement("span");name.textContent=label;const val=document.createElement("strong");val.textContent=tvNumber(value,6);item.append(name,val);root.append(item);});
 }
+function tvRenderAnalysis(result) {
+  const root=$("tvAnalysis");if(!root)return;root.replaceChildren();
+  const bias=document.createElement("div");bias.className="analysis-bias "+(result.bias==="Bullish"?"bullish":result.bias==="Bearish"?"bearish":"neutral");bias.textContent=result.bias+" · evidence score "+(result.score>0?"+":"")+result.score;root.append(bias);
+  const strength=document.createElement("p");strength.className="analysis-strength";strength.textContent=result.strength+" · "+result.candles_used+" closed candles";root.append(strength);
+  const levels=document.createElement("div");levels.className="analysis-levels";
+  [["Recent swing support",result.support],["Recent swing resistance",result.resistance],["ATR 14",result.atr]].forEach(([label,value])=>{const item=document.createElement("div");item.className="analysis-level";const name=document.createElement("span");name.textContent=label;const val=document.createElement("strong");val.textContent=tvNumber(value,6);item.append(name,val);levels.append(item);});root.append(levels);
+  [["Bullish evidence",result.bullish],["Bearish evidence",result.bearish],["Neutral / caution",result.neutral],["Risks and limitations",result.risks]].forEach(([label,items])=>{const section=document.createElement("div");section.className="analysis-list";const title=document.createElement("strong");title.textContent=label;const list=document.createElement("ul");(items.length?items:["None identified in available data"]).forEach(value=>{const li=document.createElement("li");li.textContent=value;list.append(li);});section.append(title,list);root.append(section);});
+  const method=document.createElement("p");method.className="analysis-method";method.textContent=result.method;root.append(method);
+}
 function tvApplyIndicators() {
   if(!tvChart||!tvCandles.length)return;
   const data=tvIndicators(tvCandles);tvLastSnapshot=data.snapshot;
@@ -213,6 +222,7 @@ function tvApplyIndicators() {
   tvSetLine("vwap",data.vwap,"#35d5c0",tvCandles,"VWAP");
   tvSetLine("ichimoku",data.tenkan,"#ff9c6e",tvCandles,"Ichimoku Tenkan");
   tvRenderReadings(data.snapshot);
+  try{tvRenderAnalysis(window.CryptoTechnicalAnalysis.analyze(tvCandles,data.snapshot));}catch(error){const panel=$("tvAnalysis");if(panel)panel.textContent="Analysis unavailable: "+error.message;}
 }
 async function tvLoad() {
   if(!tvInitChart())return;
