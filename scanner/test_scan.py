@@ -444,6 +444,12 @@ class DataIntegrityTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "duplicate event ID"):
             validate_event_records(events)
 
+    def test_event_ledger_rejects_blank_and_unhashable_identifiers(self):
+        for event_id in ("", "   ", [], {}):
+            with self.subTest(event_id=event_id):
+                with self.assertRaisesRegex(RuntimeError, "invalid record"):
+                    validate_event_records([{"event_id": event_id}])
+
     def test_event_ledger_rejects_malformed_records(self):
         with self.assertRaisesRegex(RuntimeError, "invalid record"):
             validate_event_records([{"type": "TARGET_HIT"}])
