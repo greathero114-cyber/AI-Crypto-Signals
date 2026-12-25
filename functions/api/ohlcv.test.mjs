@@ -51,6 +51,34 @@ test("API validates exchange, symbol, timeframe and method before fetching", asy
   assert.equal((await call("", "POST")).status, 405);
 });
 
+test("API normalizes mocked Bybit and OKX venue envelopes", async () => {
+  const originalFetch = globalThis.fetch;
+  const nowActual = Date.now();
+  const rows = Array.from({ length: 40 }, (_, i) => [
+    String(nowActual - (42 - i) * 3_600_000), "100", "105", "95", "102", "12"
+  ]);
+  try {
+    for (const exchange of ["bybit", "okx"]) {
+      const payload = exchange === "bybit"
+        ? { retCode: 0, result: { list: rows.slice().reverse() } }
+        : { code: "0", data: rows.slice().reverse() };
+      globalThis.fetch = async () => new Response(JSON.stringify(payload), {
+        status: 200, headers: { "content-type": "application/json" }
+      });
+      const response = await onRequest({ request: new Request(
+        `https://example.test/api/ohlcv?exchange=${exchange}&symbol=BTCUSDT&interval=1h`
+      ) });
+      assert.equal(response.status, 200, exchange);
+      const body = await response.json();
+      assert.equal(body.exchange, exchange);
+      assert.equal(body.candles.length, 40);
+      assert.equal(body.candles[0].open, 100);
+    }
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("API returns normalized data from a mocked public venue response", async () => {
   const originalFetch = globalThis.fetch;
   const nowActual = Date.now();
