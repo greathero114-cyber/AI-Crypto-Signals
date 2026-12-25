@@ -262,6 +262,19 @@ def update_signal(signal, price):
             signal["status"] = "TARGET_HIT"
     return signal
 
+def signal_is_expired(signal, cutoff):
+    """Validate creation time and determine expiry; malformed timestamps fail closed."""
+    created_at = signal.get("created_at") if isinstance(signal, dict) else None
+    if not isinstance(created_at, str) or not created_at:
+        raise RuntimeError("Refusing to continue: signal creation timestamp is invalid")
+    try:
+        created = datetime.fromisoformat(created_at.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise RuntimeError("Refusing to continue: signal creation timestamp is invalid") from exc
+    if created.tzinfo is None or created.utcoffset() is None:
+        raise RuntimeError("Refusing to continue: signal creation timestamp has no timezone")
+    return created < cutoff
+
 def index_signals(records, label):
     """Validate signal records and reject duplicate IDs instead of silently overwriting."""
     indexed = {}
@@ -411,14 +424,10 @@ def main():
     cutoff = datetime.now(timezone.utc) - timedelta(hours=24)
     for sig in current.values():
         if sig["status"] not in ("STOP_LOSS","TARGETS_COMPLETE","EXPIRED","CANCELLED"):
-            try:
-                created = datetime.fromisoformat(sig["created_at"].replace("Z","+00:00"))
-                if created < cutoff:
-                    sig["status"] = "EXPIRED"
-                    sig["closed_at"] = now()
-                    sig["updated_at"] = now()
-            except Exception:
-                pass
+            if signal_is_expired(sig, cutoff):
+                sig["status"] = "EXPIRED"
+                sig["closed_at"] = now()
+                sig["updated_at"] = now()
 
     # Append lifecycle events; previously written event records are never edited.
     events.extend(build_signal_events(previous, current, events))
