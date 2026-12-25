@@ -10,7 +10,7 @@ import time
 import ccxt
 import pandas as pd
 
-from scanner.scan import EXCHANGES, supported_spot_market, valid_ohlcv, valid_price
+from scanner.scan import EXCHANGES, supported_spot_market, ticker_is_fresh, valid_ohlcv, valid_price
 
 TIMEFRAME = "1h"
 SYMBOL_PREFERENCE = ("BTC/USDT", "ETH/USDT")
@@ -52,6 +52,8 @@ def check_exchange(exchange_id):
         ticker = exchange.fetch_ticker(symbol)
         if not isinstance(ticker, dict) or not valid_price(ticker.get("last")):
             raise RuntimeError("Ticker response has no valid positive last price")
+        if not ticker_is_fresh(ticker):
+            raise RuntimeError("Ticker response is stale or has an invalid timestamp")
         candles = exchange.fetch_ohlcv(symbol, timeframe=TIMEFRAME, limit=3)
         frame = pd.DataFrame(
             candles, columns=["timestamp", "open", "high", "low", "close", "volume"]
@@ -63,6 +65,7 @@ def check_exchange(exchange_id):
             "status": "PASS",
             "symbol": symbol,
             "ticker_last": float(ticker["last"]),
+            "ticker_timestamp_verified": ticker.get("timestamp") is not None,
             "ohlcv_rows": len(frame),
             "elapsed_seconds": round(time.monotonic() - started, 2),
         }
