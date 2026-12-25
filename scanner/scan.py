@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "public" / "data"
 LIVE_FILE = DATA / "signals.json"
 HISTORY_FILE = DATA / "history.json"
+EVENTS_FILE = DATA / "signal_events.json"
 
 EXCHANGES = ["binance", "bybit", "okx"]
 TIMEFRAME = "1h"
@@ -149,6 +150,51 @@ def update_signal(signal, price):
             signal["status"] = "TARGET_HIT"
     return signal
 
+def build_signal_events(previous_signals, current_signals, existing_events=None):
+    """Return newly observed lifecycle events without mutating prior records."""
+    import hashlib
+    existing_events = existing_events or []
+    known_ids = {event.get("event_id") for event in existing_events}
+    events = []
+
+    def add(signal, event_type, details=None):
+        payload = {
+            "signal_id": signal.get("id"), "event_type": event_type,
+            "occurred_at": signal.get("updated_at") or signal.get("created_at") or now(),
+            "symbol": signal.get("symbol"), "exchange": signal.get("exchange"),
+            "side": signal.get("side"), "status": signal.get("status"),
+        }
+        if details:
+            payload.update(details)
+        fingerprint = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+        event_id = hashlib.sha256(fingerprint.encode("utf-8")).hexdigest()
+        if event_id not in known_ids:
+            payload["event_id"] = event_id
+            events.append(payload)
+            known_ids.add(event_id)
+
+    for signal_id, current in current_signals.items():
+        previous = previous_signals.get(signal_id)
+        if previous is None:
+            add(current, "SIGNAL_CREATED")
+            continue
+        if not previous.get("entry_hit") and current.get("entry_hit"):
+            add(current, "ENTRY_HIT")
+        old_targets, new_targets = previous.get("targets") or [], current.get("targets") or []
+        for index, target in enumerate(new_targets):
+            old_hit = index < len(old_targets) and bool(old_targets[index].get("hit"))
+            if not old_hit and target.get("hit"):
+                add(current, "TARGET_HIT", {"target_index": index + 1, "target_price": target.get("price")})
+        old_status, new_status = previous.get("status"), current.get("status")
+        if old_status != new_status:
+            event_type = {
+                "STOP_LOSS": "STOP_LOSS", "TARGETS_COMPLETE": "TARGETS_COMPLETE",
+                "EXPIRED": "SIGNAL_EXPIRED", "CANCELLED": "SIGNAL_CANCELLED",
+            }.get(new_status, "STATUS_CHANGED")
+            add(current, event_type, {"previous_status": old_status, "new_status": new_status})
+    return events
+
+
 def fetch_exchange(exchange_id):
     cls = getattr(ccxt, exchange_id)
     ex = cls({"enableRateLimit": True, "timeout": 20000})
@@ -173,6 +219,9 @@ def main():
     live = read_json(LIVE_FILE, {"updated_at": None, "signals": []})
     history = read_json(HISTORY_FILE, {"updated_at": None, "signals": []})
     current = {s["id"]: s for s in live.get("signals", [])}
+    previous = json.loads(json.dumps(current))
+    event_ledger = read_json(EVENTS_FILE, {"events": []})
+    events = event_ledger.get("events", []) if isinstance(event_ledger, dict) else []
     archived = {s["id"]: s for s in history.get("signals", [])}
 
     # Refresh existing active signals using public tickers where possible.
@@ -230,7 +279,10 @@ def main():
             except Exception:
                 pass
 
-    # Merge all known signals into archive, preserving every state transition.
+    # Append lifecycle events; previously written event records are never edited.
+    events.extend(build_signal_events(previous, current, events))
+
+    # Merge all known signals into archive, preserving latest known state per signal.
     for sig in current.values():
         archived[sig["id"]] = sig
     all_history = sorted(archived.values(), key=lambda x: x.get("created_at",""))[-HISTORY_LIMIT:]
@@ -238,6 +290,7 @@ def main():
 
     write_json(LIVE_FILE, {"updated_at": now(), "signals": sorted(active, key=lambda x:x["created_at"], reverse=True)})
     write_json(HISTORY_FILE, {"updated_at": now(), "signals": all_history})
+    write_json(EVENTS_FILE, {"updated_at": now(), "events": events})
     print(f"Scan finished. Active: {len(active)} | Archived: {len(all_history)}")
 
 if __name__ == "__main__":
