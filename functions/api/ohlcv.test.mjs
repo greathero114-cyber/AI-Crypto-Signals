@@ -93,6 +93,7 @@ test("API returns normalized data from a mocked public venue response", async ()
   try {
     const response = await onRequest({ request: new Request("https://example.test/api/ohlcv?exchange=binance&symbol=BTCUSDT&interval=1h") });
     assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "public, max-age=15");
     const body = await response.json();
     assert.equal(body.exchange, "binance");
     assert.equal(body.candles.length, 40);
@@ -108,6 +109,7 @@ test("API fails safely when an exchange is unavailable or returns malformed data
     globalThis.fetch = async () => new Response("upstream unavailable", { status: 503 });
     let response = await onRequest({ request: new Request("https://example.test/api/ohlcv?exchange=binance") });
     assert.equal(response.status, 502);
+    assert.equal(response.headers.get("cache-control"), "no-store");
     assert.deepEqual(await response.json(), { error: "Exchange temporarily unavailable" });
 
     globalThis.fetch = async () => new Response("not-json", { status: 200 });
