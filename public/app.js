@@ -117,6 +117,112 @@ async function load(){
     $("signals").innerHTML='<div class="empty"><h2>Data feed not available</h2><p>The scanner has not published data yet, or the data source is temporarily unavailable. Existing archived data will remain in the repository.</p></div>';
   }
 }
+
+let tvChart = null;
+let tvCandleSeries = null;
+let tvCandles = [];
+let tvIndicatorSeries = {};
+let tvLastSnapshot = null;
+let tvResizeObserver = null;
+
+function tvNumber(value, digits=4) {
+  return Number.isFinite(value) ? value.toLocaleString(undefined,{maximumFractionDigits:digits}) : "Not enough data";
+}
+function tvEma(values, period) {
+  const out=[]; const alpha=2/(period+1); let previous;
+  values.forEach((value,index)=>{previous=index===0?value:value*alpha+previous*(1-alpha);out.push(previous);});
+  return out;
+}
+function tvSma(values, period) {
+  return values.map((_,i)=>i+1<period?null:values.slice(i-period+1,i+1).reduce((a,b)=>a+b,0)/period);
+}
+function tvIndicators(rows) {
+  const close=rows.map(x=>x.close), high=rows.map(x=>x.high), low=rows.map(x=>x.low), volume=rows.map(x=>x.volume);
+  const sma=tvSma(close,20), ema=tvEma(close,20);
+  const mean=sma, std=close.map((_,i)=>{if(i<19)return null;const v=close.slice(i-19,i+1),m=mean[i];return Math.sqrt(v.reduce((a,x)=>a+(x-m)**2,0)/20);});
+  const upper=mean.map((x,i)=>x===null?null:x+2*std[i]), lower=mean.map((x,i)=>x===null?null:x-2*std[i]);
+  const changes=close.map((x,i)=>i?x-close[i-1]:0);
+  const gains=changes.map(x=>Math.max(0,x)), losses=changes.map(x=>Math.max(0,-x));
+  const avgGain=tvEma(gains.map(x=>x/14),14), avgLoss=tvEma(losses.map(x=>x/14),14);
+  const rsi=close.map((_,i)=>avgLoss[i]===0?(avgGain[i]===0?50:100):100-100/(1+avgGain[i]/avgLoss[i]));
+  const ema12=tvEma(close,12), ema26=tvEma(close,26), macd=close.map((_,i)=>ema12[i]-ema26[i]), macdSignal=tvEma(macd,9);
+  const stoch=close.map((x,i)=>{if(i<13)return null;const lo=Math.min(...low.slice(i-13,i+1)),hi=Math.max(...high.slice(i-13,i+1));return hi===lo?50:100*(x-lo)/(hi-lo);});
+  const tr=close.map((x,i)=>i===0?high[i]-low[i]:Math.max(high[i]-low[i],Math.abs(high[i]-close[i-1]),Math.abs(low[i]-close[i-1])));
+  const atr=tvEma(tr,14);
+  const vwap=[];let cumulativePV=0,cumulativeVol=0;
+  rows.forEach((r)=>{const typical=(r.high+r.low+r.close)/3;cumulativePV+=typical*r.volume;cumulativeVol+=r.volume;vwap.push(cumulativeVol?cumulativePV/cumulativeVol:null);});
+  const obv=[];let running=0;changes.forEach((change,i)=>{if(i&&change>0)running+=volume[i];else if(i&&change<0)running-=volume[i];obv.push(running);});
+  const tenkan=close.map((_,i)=>i<8?null:(Math.max(...high.slice(i-8,i+1))+Math.min(...low.slice(i-8,i+1)))/2);
+  const kijun=close.map((_,i)=>i<25?null:(Math.max(...high.slice(i-25,i+1))+Math.min(...low.slice(i-25,i+1)))/2);
+  const adx=close.map(()=>null);
+  const last=close.length-1;
+  return {sma,ema,upper,mean,lower,rsi,macd,macdSignal,stoch,atr,vwap,obv,tenkan,kijun,adx,
+    snapshot:{price:close[last],sma20:sma[last],ema20:ema[last],rsi14:rsi[last],macd:macd[last],macdSignal:macdSignal[last],macdHistogram:macd[last]-macdSignal[last],bbUpper:upper[last],bbMiddle:mean[last],bbLower:lower[last],stoch14:stoch[last],atr14:atr[last],vwap:vwap[last],obv:obv[last],ichimokuTenkan:tenkan[last],ichimokuKijun:kijun[last]}};
+}
+function tvLineData(values, rows) {
+  return values.map((value,i)=>value===null||!Number.isFinite(value)?null:{time:rows[i].time,value}).filter(Boolean);
+}
+function tvInitChart() {
+  const root=$("tvChart");
+  if(!root||!window.LightweightCharts){$("tvStatus").textContent="Chart library could not load. Check your internet connection.";return false;}
+  if(tvChart)return true;
+  tvChart=LightweightCharts.createChart(root,{width:root.clientWidth||320,height:360,
+    layout:{background:{type:"solid",color:"#0b1220"},textColor:"#aab8ce"},
+    grid:{vertLines:{color:"#1c2a40"},horzLines:{color:"#1c2a40"}},
+    rightPriceScale:{borderColor:"#26364e"},timeScale:{borderColor:"#26364e",timeVisible:true,secondsVisible:false},
+    crosshair:{vertLine:{color:"#627a9f"},horzLine:{color:"#627a9f"}},
+    attributionLogo:true});
+  tvCandleSeries=tvChart.addSeries(LightweightCharts.CandlestickSeries,{upColor:"#25c58a",downColor:"#ff6376",borderVisible:false,wickUpColor:"#25c58a",wickDownColor:"#ff6376"});
+  if(window.ResizeObserver){tvResizeObserver=new ResizeObserver(entries=>{for(const entry of entries){if(tvChart)tvChart.applyOptions({width:Math.max(300,Math.floor(entry.contentRect.width))});}});tvResizeObserver.observe(root);}
+  else window.addEventListener("resize",()=>tvChart&&tvChart.applyOptions({width:root.clientWidth||320}));
+  return true;
+}
+function tvSetLine(id, values, color, rows, title) {
+  const checked=document.querySelector('[data-indicator="'+id+'"]');
+  if(!checked||!checked.checked||!tvChart){if(tvIndicatorSeries[id]){tvChart.removeSeries(tvIndicatorSeries[id]);delete tvIndicatorSeries[id];}return;}
+  if(!tvIndicatorSeries[id])tvIndicatorSeries[id]=tvChart.addSeries(LightweightCharts.LineSeries,{color,lineWidth:2,priceLineVisible:false,lastValueVisible:true,title});
+  tvIndicatorSeries[id].setData(tvLineData(values,rows));
+}
+function tvRenderReadings(snapshot) {
+  const root=$("tvReadings");root.replaceChildren();
+  const selected=[["Price",snapshot.price],["SMA 20",snapshot.sma20],["EMA 20",snapshot.ema20],["RSI 14",snapshot.rsi14],["MACD",snapshot.macd],["MACD signal",snapshot.macdSignal],["MACD histogram",snapshot.macdHistogram],["BB upper",snapshot.bbUpper],["BB middle",snapshot.bbMiddle],["BB lower",snapshot.bbLower],["Stochastic",snapshot.stoch14],["ATR 14",snapshot.atr14],["VWAP",snapshot.vwap],["OBV",snapshot.obv],["Ichimoku Tenkan",snapshot.ichimokuTenkan],["Ichimoku Kijun",snapshot.ichimokuKijun]];
+  selected.forEach(([label,value])=>{const item=document.createElement("div");item.className="indicator-value";const name=document.createElement("span");name.textContent=label;const val=document.createElement("strong");val.textContent=tvNumber(value,6);item.append(name,val);root.append(item);});
+}
+function tvApplyIndicators() {
+  if(!tvChart||!tvCandles.length)return;
+  const data=tvIndicators(tvCandles);tvLastSnapshot=data.snapshot;
+  tvSetLine("sma",data.sma,"#f5c96a",tvCandles,"SMA 20");
+  tvSetLine("ema",data.ema,"#7ea7ff",tvCandles,"EMA 20");
+  tvSetLine("bollinger",data.upper,"#b38cff",tvCandles,"BB upper");
+  tvSetLine("vwap",data.vwap,"#35d5c0",tvCandles,"VWAP");
+  tvSetLine("ichimoku",data.tenkan,"#ff9c6e",tvCandles,"Ichimoku Tenkan");
+  tvRenderReadings(data.snapshot);
+}
+async function tvLoad() {
+  if(!tvInitChart())return;
+  const symbol=$("tvSymbol").value, interval=$("tvInterval").value, status=$("tvStatus");
+  status.textContent="Loading "+symbol+" · "+interval+" public candles…";
+  $("tvRefresh").disabled=true;
+  try{
+    const response=await fetch("https://api.binance.com/api/v3/klines?symbol="+encodeURIComponent(symbol)+"&interval="+encodeURIComponent(interval)+"&limit=200",{cache:"no-store"});
+    if(!response.ok)throw new Error("Exchange returned HTTP "+response.status);
+    const raw=await response.json();
+    if(!Array.isArray(raw)||raw.length<30)throw new Error("Not enough market candles were returned");
+    tvCandles=raw.slice(0,-1).map(row=>({time:Math.floor(row[0]/1000),open:Number(row[1]),high:Number(row[2]),low:Number(row[3]),close:Number(row[4]),volume:Number(row[5])}));
+    if(tvCandles.some(x=>![x.open,x.high,x.low,x.close,x.volume].every(Number.isFinite)||x.close<=0||x.volume<0))throw new Error("Invalid candle data received");
+    tvCandleSeries.setData(tvCandles);
+    tvApplyIndicators();
+    tvChart.timeScale().fitContent();
+    status.textContent=symbol+" · "+interval+" · "+tvCandles.length+" closed candles · Source: Binance public data";
+  }catch(error){status.textContent="Chart data unavailable: "+error.message+". Try again later."; }
+  finally{$("tvRefresh").disabled=false;}
+}
+document.querySelectorAll("[data-indicator]").forEach(input=>input.addEventListener("change",tvApplyIndicators));
+if($("tvRefresh"))$("tvRefresh").addEventListener("click",tvLoad);
+if($("tvSymbol"))$("tvSymbol").addEventListener("change",tvLoad);
+if($("tvInterval"))$("tvInterval").addEventListener("change",tvLoad);
+if($("tvChart"))tvLoad();
+
 document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{
   document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
   btn.classList.add("active");currentFilter=btn.dataset.filter;render();
