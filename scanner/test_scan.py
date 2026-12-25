@@ -8,7 +8,7 @@ from unittest.mock import patch
 import pandas as pd
 import ccxt
 
-from scanner.scan import EXCHANGES, create_candidate, read_json, write_json, supported_spot_market, update_signal, valid_price, valid_quote_volume, ticker_quote_volume_usdt, valid_ohlcv, ticker_is_fresh, index_signals, validate_event_records, signal_is_expired
+from scanner.scan import EXCHANGES, create_candidate, read_json, write_json, supported_spot_market, update_signal, valid_price, valid_quote_volume, ticker_quote_volume_usdt, valid_ohlcv, ticker_is_fresh, index_signals, validate_event_records, signal_is_expired, validate_signal_records
 from scanner.indicators import INDICATOR_REGISTRY, calculate_indicators
 
 
@@ -388,6 +388,29 @@ class SignalExpiryValidationTests(unittest.TestCase):
 
 
 class DataIntegrityTests(unittest.TestCase):
+    def test_signal_record_validation_accepts_complete_signal(self):
+        record = {"id": "s1", "exchange": "binance", "symbol": "BTC/USDT",
+                  "side": "LONG", "status": "WAITING", "created_at": "2026-01-01T00:00:00+00:00",
+                  "entry": 100, "stop_loss": 95, "targets": [{"price": 105}]}
+        self.assertTrue(validate_signal_records([record], "live"))
+
+    def test_signal_record_validation_rejects_missing_runtime_fields(self):
+        record = {"id": "s1"}
+        with self.assertRaisesRegex(RuntimeError, "incomplete"):
+            validate_signal_records([record], "live")
+
+    def test_signal_record_validation_rejects_invalid_state_and_targets(self):
+        base = {"id": "s1", "exchange": "binance", "symbol": "BTC/USDT",
+                "side": "LONG", "status": "WAITING", "created_at": "2026-01-01T00:00:00+00:00",
+                "entry": 100, "stop_loss": 95, "targets": [{"price": 105}]}
+        for key, value in (("status", "UNKNOWN"), ("side", "SIDEWAYS"), ("targets", []),
+                           ("targets", [{"price": "bad"}])):
+            record = dict(base)
+            record[key] = value
+            with self.subTest(key=key, value=value):
+                with self.assertRaises(RuntimeError):
+                    validate_signal_records([record], "history")
+
     def test_signal_index_rejects_duplicate_ids(self):
         records = [{"id": "same"}, {"id": "same"}]
         with self.assertRaisesRegex(RuntimeError, "duplicate signal ID"):
