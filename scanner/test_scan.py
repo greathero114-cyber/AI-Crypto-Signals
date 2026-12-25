@@ -74,7 +74,7 @@ class TickerFreshnessTests(unittest.TestCase):
             self.assertFalse(ticker_is_fresh({"last": 100, "timestamp": stamp}, now_ms=100000))
 
     def test_enforces_staleness_and_future_skew_boundaries(self):
-        now_ms = 100000
+        now_ms = 1000000
         self.assertTrue(ticker_is_fresh({"last": 100, "timestamp": now_ms - 300000}, now_ms=now_ms))
         self.assertFalse(ticker_is_fresh({"last": 100, "timestamp": now_ms - 300001}, now_ms=now_ms))
         self.assertTrue(ticker_is_fresh({"last": 100, "timestamp": now_ms + 60000}, now_ms=now_ms))
