@@ -8,7 +8,7 @@ from unittest.mock import patch
 import pandas as pd
 import ccxt
 
-from scanner.scan import EXCHANGES, create_candidate, read_json, write_json, supported_spot_market, update_signal, valid_price, valid_quote_volume, ticker_quote_volume_usdt, valid_ohlcv, ticker_is_fresh, index_signals, validate_event_records
+from scanner.scan import EXCHANGES, create_candidate, read_json, write_json, supported_spot_market, update_signal, valid_price, valid_quote_volume, ticker_quote_volume_usdt, valid_ohlcv, ticker_is_fresh, index_signals, validate_event_records, signal_is_expired
 from scanner.indicators import INDICATOR_REGISTRY, calculate_indicators
 
 
@@ -315,6 +315,20 @@ class SignalEventLedgerTests(unittest.TestCase):
         self.assertEqual(build_signal_events({"signal-1": legacy}, {"signal-1": legacy}), [])
 
 
+
+
+class SignalExpiryValidationTests(unittest.TestCase):
+    def test_expiry_uses_timezone_aware_creation_time(self):
+        cutoff = pd.Timestamp("2026-01-02T00:00:00Z").to_pydatetime()
+        self.assertTrue(signal_is_expired({"created_at": "2026-01-01T00:00:00+00:00"}, cutoff))
+        self.assertFalse(signal_is_expired({"created_at": "2026-01-03T00:00:00+00:00"}, cutoff))
+
+    def test_invalid_or_timezone_naive_creation_time_fails_closed(self):
+        cutoff = pd.Timestamp("2026-01-02T00:00:00Z").to_pydatetime()
+        for value in (None, "", "not-a-date", "2026-01-01T00:00:00"):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(RuntimeError, "creation timestamp"):
+                    signal_is_expired({"created_at": value}, cutoff)
 
 
 class DataIntegrityTests(unittest.TestCase):
