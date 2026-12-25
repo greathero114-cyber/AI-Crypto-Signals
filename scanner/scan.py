@@ -318,11 +318,27 @@ def validate_signal_records(records, label):
         if not valid_price(signal.get("entry")) or not valid_price(signal.get("stop_loss")):
             raise RuntimeError(f"Refusing to continue: {label} signal prices are invalid")
         targets = signal.get("targets")
-        if not isinstance(targets, list) or not targets or any(
-            not isinstance(target, dict) or not valid_price(target.get("price"))
-            for target in targets
-        ):
-            raise RuntimeError(f"Refusing to continue: {label} signal targets are invalid")
+        if (not isinstance(signal.get("entry_hit"), bool)
+                or not isinstance(targets, list) or not targets or any(
+                    not isinstance(target, dict) or not valid_price(target.get("price"))
+                    or not isinstance(target.get("hit", False), bool)
+                    for target in targets
+                )):
+            raise RuntimeError(f"Refusing to continue: {label} signal targets or flags are invalid")
+        entry, stop = float(signal["entry"]), float(signal["stop_loss"])
+        levels = [float(target["price"]) for target in targets]
+        if signal["side"] == "LONG":
+            valid_levels = stop < entry and all(level > entry for level in levels) and levels == sorted(levels)
+        else:
+            valid_levels = stop > entry and all(level < entry for level in levels) and levels == sorted(levels, reverse=True)
+        if not valid_levels:
+            raise RuntimeError(f"Refusing to continue: {label} signal price levels are inconsistent")
+        if signal["status"] in ("ENTRY_HIT", "TARGET_HIT", "STOP_LOSS", "TARGETS_COMPLETE") and not signal["entry_hit"]:
+            raise RuntimeError(f"Refusing to continue: {label} signal status conflicts with entry flag")
+        if signal["status"] == "TARGETS_COMPLETE" and not all(target["hit"] for target in targets):
+            raise RuntimeError(f"Refusing to continue: {label} completed signal has unhit targets")
+        if signal["status"] == "TARGET_HIT" and not any(target["hit"] for target in targets):
+            raise RuntimeError(f"Refusing to continue: {label} target status has no hit target")
     return True
 
 
