@@ -3,6 +3,7 @@ if (window.AICryptoModules) window.AICryptoModules.apply(document);
 let allSignals = [];
 let signalEvents = [];
 let currentFilter = "active";
+let currentExchangeFilter = "all";
 
 function fmt(value) {
   if (value === null || value === undefined || value === "") return "—";
@@ -84,6 +85,7 @@ function level(label,value,status,extra){
 function render(){
   const root=$("signals");root.innerHTML="";
   let list=allSignals;
+  if(currentExchangeFilter!=="all")list=list.filter(s=>s.exchange===currentExchangeFilter);
   if(currentFilter==="active")list=list.filter(s=>!["STOP_LOSS","TARGETS_COMPLETE","EXPIRED","CANCELLED"].includes(s.status));
   if(currentFilter==="closed")list=list.filter(s=>["STOP_LOSS","TARGETS_COMPLETE","EXPIRED","CANCELLED"].includes(s.status));
   if(!list.length){root.innerHTML='<div class="empty"><h2>No signals to show</h2><p>No verified signals are currently available for this view. We will not invent trades to fill the screen.</p></div>';return;}
@@ -105,6 +107,15 @@ async function load(){
     const merged=new Map();
     [...(b.signals||[]),...(a.signals||[])].forEach(s=>merged.set(s.id,s));
     allSignals=[...merged.values()];
+    const exchangeSelect=$("exchangeFilter");
+    if(exchangeSelect){
+      const selected=exchangeSelect.value||currentExchangeFilter;
+      const exchanges=[...new Set(allSignals.map(s=>s.exchange).filter(Boolean))].sort();
+      exchangeSelect.replaceChildren();
+      const allOption=document.createElement("option");allOption.value="all";allOption.textContent="All exchanges";exchangeSelect.append(allOption);
+      exchanges.forEach(exchange=>{const option=document.createElement("option");option.value=exchange;option.textContent=exchange;exchangeSelect.append(option);});
+      exchangeSelect.value=exchanges.includes(selected)?selected:"all";currentExchangeFilter=exchangeSelect.value;
+    }
     $("updatedAt").textContent=dateFmt(a.updated_at);
     $("totalSignals").textContent=allSignals.length;
     $("targetsHit").textContent=allSignals.reduce((n,s)=>n+(s.targets||[]).filter(t=>t.hit).length,0);
@@ -250,6 +261,7 @@ if($("tvSymbol"))$("tvSymbol").addEventListener("change",tvLoad);
 if($("tvInterval"))$("tvInterval").addEventListener("change",tvLoad);
 if($("tvChart"))tvLoad();
 
+if($("exchangeFilter"))$("exchangeFilter").addEventListener("change",event=>{currentExchangeFilter=event.target.value;render();});
 document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{
   document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
   btn.classList.add("active");currentFilter=btn.dataset.filter;render();
