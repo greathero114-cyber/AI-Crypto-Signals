@@ -1,6 +1,6 @@
 import unittest
 
-from scanner.scan import supported_spot_market
+from scanner.scan import supported_spot_market, update_signal
 
 
 class MarketUniverseTests(unittest.TestCase):
@@ -29,6 +29,50 @@ class MarketUniverseTests(unittest.TestCase):
     def test_rejects_leveraged_tokens(self):
         self.assertFalse(supported_spot_market(self.market(base="BTCUP")))
         self.assertFalse(supported_spot_market(self.market(base="ETH3L")))
+
+
+class SignalLifecycleTests(unittest.TestCase):
+    def signal(self, side="LONG"):
+        if side == "LONG":
+            return {"side": side, "entry": 100.0, "stop_loss": 95.0,
+                    "targets": [{"price": 105.0, "hit": False},
+                                {"price": 110.0, "hit": False}],
+                    "entry_hit": False, "status": "WAITING"}
+        return {"side": side, "entry": 100.0, "stop_loss": 105.0,
+                "targets": [{"price": 95.0, "hit": False},
+                            {"price": 90.0, "hit": False}],
+                "entry_hit": False, "status": "WAITING"}
+
+    def test_long_entry_and_target_progress(self):
+        s = update_signal(self.signal(), 99.0)
+        self.assertTrue(s["entry_hit"])
+        self.assertEqual(s["status"], "ENTRY_HIT")
+        s = update_signal(s, 104.0)
+        self.assertEqual(s["status"], "ENTRY_HIT")
+        s = update_signal(s, 106.0)
+        self.assertEqual(s["status"], "TARGET_HIT")
+        self.assertTrue(s["targets"][0]["hit"])
+
+    def test_long_stop_loss_closes_signal(self):
+        s = update_signal(self.signal(), 94.0)
+        self.assertEqual(s["status"], "STOP_LOSS")
+        self.assertIn("closed_at", s)
+
+    def test_short_entry_and_target_progress(self):
+        s = update_signal(self.signal("SHORT"), 101.0)
+        self.assertTrue(s["entry_hit"])
+        s = update_signal(s, 94.0)
+        self.assertEqual(s["status"], "TARGET_HIT")
+        self.assertTrue(s["targets"][0]["hit"])
+
+    def test_short_stop_loss_closes_signal(self):
+        s = update_signal(self.signal("SHORT"), 106.0)
+        self.assertEqual(s["status"], "STOP_LOSS")
+
+    def test_target_not_counted_before_entry(self):
+        s = update_signal(self.signal(), 106.0)
+        self.assertFalse(s["entry_hit"])
+        self.assertFalse(s["targets"][0]["hit"])
 
 
 if __name__ == "__main__":
