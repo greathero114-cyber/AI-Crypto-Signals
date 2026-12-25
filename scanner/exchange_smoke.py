@@ -29,6 +29,11 @@ def classify_failure(exc):
     return "FAIL"
 
 
+def ticker_result_status(ticker):
+    """Do not call timestamp-less tickers fully verified."""
+    return "PASS" if ticker.get("timestamp") is not None else "PASS_UNVERIFIED_TIMESTAMP"
+
+
 def check_exchange(exchange_id):
     started = time.monotonic()
     exchange = None
@@ -62,7 +67,7 @@ def check_exchange(exchange_id):
             raise RuntimeError("OHLCV response is too short or failed validation")
         return {
             "exchange": exchange_id,
-            "status": "PASS",
+            "status": ticker_result_status(ticker),
             "symbol": symbol,
             "ticker_last": float(ticker["last"]),
             "ticker_timestamp_verified": ticker.get("timestamp") is not None,
@@ -87,11 +92,13 @@ def check_exchange(exchange_id):
 def main():
     results = [check_exchange(exchange_id) for exchange_id in EXCHANGES]
     passed = sum(result["status"] == "PASS" for result in results)
+    unverified = sum(result["status"] == "PASS_UNVERIFIED_TIMESTAMP" for result in results)
     blocked = sum(result["status"] == "BLOCKED" for result in results)
     failed = sum(result["status"] == "FAIL" for result in results)
     print(json.dumps({
         "scope": "unauthenticated read-only public spot ticker and 1h OHLCV",
-        "passed": passed,
+        "passed_with_verified_ticker_timestamp": passed,
+        "passed_without_exchange_ticker_timestamp": unverified,
         "blocked_by_access_policy_or_region": blocked,
         "unexpected_failures": failed,
         "results": results,
