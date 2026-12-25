@@ -129,7 +129,7 @@ class InputValidationTests(unittest.TestCase):
 
     def test_ohlcv_rejects_duplicate_or_out_of_order_timestamps(self):
         base = CandidateGenerationTests().candles()
-        base["timestamp"] = range(len(base))
+        base["timestamp"] = range(1, len(base) + 1)
         self.assertTrue(valid_ohlcv(base))
         duplicate = base.copy()
         duplicate.loc[2, "timestamp"] = duplicate.loc[1, "timestamp"]
@@ -140,7 +140,7 @@ class InputValidationTests(unittest.TestCase):
 
     def test_ohlcv_rejects_nonpositive_and_nonfinite_timestamps(self):
         base = CandidateGenerationTests().candles()
-        base["timestamp"] = range(1, len(base) + 1)
+        base["timestamp"] = pd.Series(range(1, len(base) + 1), dtype="object")
         for invalid in (0, -1, float("nan"), float("inf"), -float("inf"), "bad"):
             bad = base.copy()
             bad.loc[3, "timestamp"] = invalid
