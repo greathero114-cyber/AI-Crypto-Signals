@@ -1,5 +1,5 @@
 const CACHE="ai-crypto-signals-v7";
-const CORE=["./","./index.html","./styles.css","./app.js","./analysis.js","./modules.js","./signal-filters.js","./manifest.webmanifest","./icon.svg"];
+const CORE=["./","./index.html","./styles.css","./app.js","./chart-data.js","./analysis.js","./modules.js","./signal-filters.js","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE))));
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch",e=>{
