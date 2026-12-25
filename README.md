@@ -24,7 +24,7 @@ A mobile-first public crypto signal dashboard with:
 - `scanner/scan.py`: market scanner and signal lifecycle updater.
 - `scanner/indicators.py`: locally calculated, free technical-indicator library used in signal snapshots.
 - `public/data/`: live and historical JSON records.
-- `.github/workflows/scan.yml`: scheduled scanner and automatic data commit on the default branch. Scheduled runs are best-effort.
+- `.github/workflows/scan.yml`: scheduled scanner and automatic data commits. GitHub schedule events run only from the repository's default branch; the feature branch is not a live scheduled feed. Scheduled runs are best-effort, and a manual run can update tracked signal data.
 - `.github/workflows/tests.yml`: safe unit tests; does not run the live scanner or modify signal data.
 - `wrangler.toml`: Cloudflare Pages configuration.
 - `functions/api/ohlcv.js`: validated public OHLCV API adapters for Binance, Bybit and OKX.
@@ -66,3 +66,10 @@ Scanner input safety: candidate generation rejects non-finite or non-positive pr
 ## Modular feature foundation
 
 The frontend now has a central feature registry for the current Signals and AI Trading View sections and planned independent modules (Free Earning, Academy, Coin Analyst, Liquidity, News, AI Assistant, Calculator/Ledger, Community, Whale/Wallet Trackers, learning, entertainment and Trading Bot). Planned modules remain disabled and are not presented as finished features. The registry currently controls frontend visibility at runtime; persistent admin controls, accounts/permissions and backend module APIs are future work. Each module should be implemented and tested independently before it is enabled.
+
+
+## Release status
+
+This repository is still under development on `feature/mvp-foundation`. It has not been merged into `main` or publicly deployed. Automated tests cover scanner validation, frontend modules, technical analysis, service-worker behavior, PWA assets and market-data API normalization. These offline tests do not replace live exchange checks, browser/device testing or a monitored three-day acceptance period. Public deployment and launch require explicit approval.
+
+The planned modules listed above are not part of the current MVP. They must not be described as available until separately implemented, tested and enabled.
