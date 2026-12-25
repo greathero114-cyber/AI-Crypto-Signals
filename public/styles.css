@@ -20,6 +20,7 @@ main{max-width:900px;margin:auto;padding:24px 16px 40px}.hero{padding:20px 4px 2
 .tv-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.tv-heading h2{font-size:25px;margin:4px 0}.tv-heading .sub{font-size:12px;margin:5px 0}
 .free-pill{white-space:nowrap;font-size:9px;font-weight:800;letter-spacing:.6px;color:#65e2b2;border:1px solid #176d50;background:#0c2a23;border-radius:30px;padding:7px 9px}
 .tv-controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0}.tv-controls label{display:grid;gap:6px;font-size:10px;color:var(--muted)}
+.signal-filters{display:flex;align-items:center;gap:10px;margin:14px 0 8px;color:var(--muted);font-size:12px}.signal-filters select{flex:1;min-width:0;background:#0b1321;border:1px solid #34445f;color:var(--text);border-radius:9px;padding:10px;font-size:12px}
 .tv-controls select{width:100%;min-width:0;background:#0b1321;border:1px solid #34445f;color:var(--text);border-radius:9px;padding:11px;font-size:12px}
 .tv-refresh{grid-column:1/-1;border:1px solid #456aa7;background:#23395e;color:white;border-radius:9px;padding:11px;font-weight:700}
 .tv-refresh:disabled{opacity:.5}.tv-status{font-size:10px;color:#aab8ce;padding:8px 2px;min-height:28px}
