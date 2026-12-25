@@ -441,15 +441,26 @@ class DataIntegrityTests(unittest.TestCase):
         self.assertEqual(set(result), {"a", "b"})
 
     def test_event_ledger_rejects_duplicate_ids(self):
-        events = [{"event_id": "e1"}, {"event_id": "e1"}]
+        first = {"event_id": "e1", "signal_id": "s1", "event_type": "SIGNAL_CREATED",
+                 "occurred_at": "2026-01-01T00:00:00+00:00"}
+        second = dict(first)
         with self.assertRaisesRegex(RuntimeError, "duplicate event ID"):
-            validate_event_records(events)
+            validate_event_records([first, second])
 
     def test_event_ledger_rejects_blank_and_unhashable_identifiers(self):
         for event_id in ("", "   ", [], {}):
             with self.subTest(event_id=event_id):
                 with self.assertRaisesRegex(RuntimeError, "invalid record"):
                     validate_event_records([{"event_id": event_id}])
+
+    def test_event_ledger_rejects_missing_required_fields(self):
+        for missing in ("signal_id", "event_type", "occurred_at"):
+            record = {"event_id": "e1", "signal_id": "s1", "event_type": "SIGNAL_CREATED",
+                      "occurred_at": "2026-01-01T00:00:00+00:00"}
+            del record[missing]
+            with self.subTest(missing=missing):
+                with self.assertRaisesRegex(RuntimeError, "invalid record"):
+                    validate_event_records([record])
 
     def test_event_ledger_rejects_malformed_records(self):
         with self.assertRaisesRegex(RuntimeError, "invalid record"):
