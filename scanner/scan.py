@@ -56,7 +56,7 @@ def write_json(path, payload):
     try:
         with tmp.open("x", encoding="utf-8") as handle:
             json.dump(payload, handle, indent=2, ensure_ascii=False)
-            handle.write("\\n")
+            handle.write("\n")
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(tmp, path)
