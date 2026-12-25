@@ -26,7 +26,7 @@ export function normalizeCandles(exchange, rows, interval, now = Date.now()) {
     else throw new Error("Unsupported exchange");
     const values = [Number(open), Number(high), Number(low), Number(close), Number(volume)];
     const timestamp = Number(time);
-    if (!Number.isFinite(timestamp) || !values.every(Number.isFinite)) throw new Error("Non-finite candle value");
+    if (!Number.isFinite(timestamp) || !Number.isSafeInteger(timestamp) || timestamp <= 0 || !values.every(Number.isFinite)) throw new Error("Invalid candle timestamp or non-finite value");
     const [o, h, l, c, v] = values;
     if (Math.min(o, h, l, c) <= 0 || v < 0 || h < Math.max(o, c, l) || l > Math.min(o, c, h)) throw new Error("Invalid OHLCV range");
     return { time: Math.floor(timestamp / 1000), open: o, high: h, low: l, close: c, volume: v, _start: timestamp };
