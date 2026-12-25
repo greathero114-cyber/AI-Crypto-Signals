@@ -18,6 +18,8 @@ A mobile-first public crypto signal dashboard with:
 
 ## Project structure
 - `public/`: PWA frontend.
+- `public/modules.js`: central feature registry; modules have stable IDs, availability states and runtime visibility controls. New modules are registered centrally and can be developed independently.
+- `public/modules.test.cjs`: tests for feature IDs, availability and registry behavior.
 - `scanner/scan.py`: market scanner and signal lifecycle updater.
 - `scanner/indicators.py`: locally calculated, free technical-indicator library used in signal snapshots.
 - `public/data/`: live and historical JSON records.
@@ -56,3 +58,8 @@ Indicator values are supporting market context, not guarantees or automatic trad
 
 
 Scanner input safety: candidate generation rejects non-finite or non-positive prices, malformed OHLCV rows, negative volume, impossible candle ranges, duplicate or out-of-order timestamps, and timestamped ticker prices older than five minutes. Exchanges that omit ticker timestamps remain compatible, but their freshness cannot be independently verified. Invalid or non-finite quote-volume values are ignored. These checks are covered by the scanner unit tests.
+
+
+## Modular feature foundation
+
+The frontend now has a central feature registry for the current Signals and AI Trading View sections and planned independent modules (Free Earning, Academy, Coin Analyst, Liquidity, News, AI Assistant, Calculator/Ledger, Community, Whale/Wallet Trackers, learning, entertainment and Trading Bot). Planned modules remain disabled and are not presented as finished features. The registry currently controls frontend visibility at runtime; persistent admin controls, accounts/permissions and backend module APIs are future work. Each module should be implemented and tested independently before it is enabled.
