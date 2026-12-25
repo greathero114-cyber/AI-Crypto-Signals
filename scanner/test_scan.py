@@ -282,6 +282,20 @@ class SignalLifecycleTests(unittest.TestCase):
         empty_targets = self.signal()
         empty_targets["targets"] = []
         malformed.append(empty_targets)
+        long_bad_stop = self.signal()
+        long_bad_stop["stop_loss"] = 101.0
+        malformed.append(long_bad_stop)
+        long_bad_target = self.signal()
+        long_bad_target["targets"][0]["price"] = 99.0
+        malformed.append(long_bad_target)
+        long_unordered_targets = self.signal()
+        long_unordered_targets["targets"] = [
+            {"price": 110.0, "hit": False}, {"price": 105.0, "hit": False}
+        ]
+        malformed.append(long_unordered_targets)
+        short_bad_levels = self.signal("SHORT")
+        short_bad_levels["stop_loss"] = 99.0
+        malformed.append(short_bad_levels)
         for signal in malformed:
             with self.subTest(signal=signal):
                 original = dict(signal)
