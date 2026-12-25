@@ -19,6 +19,7 @@ A mobile-first public crypto signal dashboard with:
 ## Project structure
 - `public/`: PWA frontend.
 - `scanner/scan.py`: market scanner and signal lifecycle updater.
+- `scanner/indicators.py`: locally calculated, free technical-indicator library used in signal snapshots.
 - `public/data/`: live and historical JSON records.
 - `.github/workflows/scan.yml`: scheduled scanner and automatic data commit on the default branch. Scheduled runs are best-effort.
 - `.github/workflows/tests.yml`: safe unit tests; does not run the live scanner or modify signal data.
@@ -41,6 +42,12 @@ Edit `scanner/scan.py`:
 - `MIN_RR`: minimum risk/reward ratio.
 
 The scanner may correctly produce zero signals when market conditions do not pass its checks. Do not loosen filters just to increase signal count.
+
+## Free technical indicators
+
+The scanner calculates a free indicator snapshot from closed public OHLCV candles for each new candidate signal. The initial library includes SMA, EMA, RSI, MACD, Bollinger Bands, ATR, Stochastic, ADX, VWAP, OBV and Ichimoku components. Calculations run locally with the project's open-source Python dependencies; no paid indicator API is required.
+
+Indicator values are supporting market context, not guarantees or automatic trade instructions. The current prototype signal rules have not yet been validated against a broad historical dataset. The interactive user-facing chart and indicator controls are a separate frontend milestone and are not claimed to be implemented yet.
 
 ## Data safety
 - If an existing JSON data file is malformed or has an invalid structure, the scanner stops rather than silently replacing it with an empty default.
