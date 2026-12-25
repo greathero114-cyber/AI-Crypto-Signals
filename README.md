@@ -14,7 +14,7 @@ A mobile-first public crypto signal dashboard with:
 - GitHub Actions scheduled jobs are best-effort, not guaranteed to run exactly every 5 minutes or 24/7.
 - The scanner is a technical prototype, not a validated profitable strategy.
 - `history.json` stores the latest known state per signal ID; `signal_events.json` separately records observed lifecycle transitions. The event ledger is append-only in scanner logic, but is not tamper-proof storage.
-- The dashboard now includes a TradingView Lightweight Charts candlestick view backed by Binance public klines; availability depends on the public endpoint and the user's network.
+- The dashboard includes a TradingView Lightweight Charts candlestick view backed by Binance public klines; availability depends on the public endpoint and the user's network. Signal cards can be filtered by the exchange that originated each signal. The chart itself is still Binance-only.
 - Signals are informational, not trade execution. Users should verify prices, fees and risk independently. No profit or accuracy is guaranteed.
 
 ## Project structure
@@ -38,7 +38,7 @@ After deployment, open the Pages URL on Android Chrome and choose **Add to Home 
 
 ## Scanner configuration
 Edit `scanner/scan.py`:
-- `EXCHANGES`: ten configured public exchanges to scan (Binance, Bybit, OKX, Bitget, KuCoin, Gate.io, MEXC, HTX, BingX, CoinEx).
+- `EXCHANGES`: ten configured public exchanges to scan (Binance, Bybit, OKX, Bitget, KuCoin, Gate.io, MEXC, HTX, BingX and Poloniex).
 - `MAX_SYMBOLS_PER_EXCHANGE`: maximum markets per exchange per run.
 - `TIMEFRAME`: candle timeframe.
 - `MIN_QUOTE_VOLUME_USDT`: minimum 24h quote volume filter.
