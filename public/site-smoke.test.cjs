@@ -40,3 +40,15 @@ test("public page discloses rule-based analysis and non-execution limitations", 
   assert.match(html, /does not place trades/i);
   assert.match(html, /No profit or accuracy is guaranteed/i);
 });
+
+test("Cloudflare Pages security headers enforce safe defaults", () => {
+  const headers = fs.readFileSync(path.join(root, "_headers"), "utf8");
+  assert.match(headers, /^\/\*\s*$/m);
+  for (const name of ["X-Content-Type-Options: nosniff", "Referrer-Policy: strict-origin-when-cross-origin", "X-Frame-Options: DENY", "Permissions-Policy: camera=(), microphone=(), geolocation=()"]) {
+    assert.ok(headers.includes(name), "Missing security header: " + name);
+  }
+  assert.match(headers, /Content-Security-Policy:.*default-src 'self'/);
+  assert.match(headers, /script-src 'self' https:\/\/unpkg\.com/);
+  assert.match(headers, /object-src 'none'/);
+  assert.match(headers, /frame-ancestors 'none'/);
+});
