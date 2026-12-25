@@ -49,3 +49,9 @@ jobs:
 
       - name: Test module registry
         run: node --test public/modules.test.cjs
+
+      - name: Check market data API syntax
+        run: node --check functions/api/ohlcv.js
+
+      - name: Test market data API
+        run: node --test functions/api/ohlcv.test.mjs
