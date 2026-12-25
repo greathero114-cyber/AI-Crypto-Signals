@@ -17,6 +17,18 @@ SYMBOL_PREFERENCE = ("BTC/USDT", "ETH/USDT")
 TIMEOUT_MS = 15000
 
 
+def classify_failure(exc):
+    """Separate access restrictions from unexpected API/data failures."""
+    status = getattr(exc, "http_status", None)
+    message = str(exc).lower()
+    if status in (403, 451) or any(
+        marker in message for marker in ("403 forbidden", "451", "restricted location",
+                                         "configured to block access from your country")
+    ):
+        return "BLOCKED"
+    return "FAIL"
+
+
 def check_exchange(exchange_id):
     started = time.monotonic()
     exchange = None
@@ -57,7 +69,7 @@ def check_exchange(exchange_id):
     except Exception as exc:
         return {
             "exchange": exchange_id,
-            "status": "FAIL",
+            "status": classify_failure(exc),
             "error": f"{type(exc).__name__}: {str(exc)[:240]}",
             "elapsed_seconds": round(time.monotonic() - started, 2),
         }
@@ -72,13 +84,17 @@ def check_exchange(exchange_id):
 def main():
     results = [check_exchange(exchange_id) for exchange_id in EXCHANGES]
     passed = sum(result["status"] == "PASS" for result in results)
+    blocked = sum(result["status"] == "BLOCKED" for result in results)
+    failed = sum(result["status"] == "FAIL" for result in results)
     print(json.dumps({
         "scope": "unauthenticated read-only public spot ticker and 1h OHLCV",
         "passed": passed,
-        "failed": len(results) - passed,
+        "blocked_by_access_policy_or_region": blocked,
+        "unexpected_failures": failed,
         "results": results,
     }, indent=2))
-    return 0 if passed == len(EXCHANGES) else 1
+    # Access-policy blocks are reported distinctly; only unexpected errors fail CI.
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
