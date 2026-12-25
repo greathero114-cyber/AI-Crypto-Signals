@@ -35,6 +35,9 @@ jobs:
       - name: Check frontend JavaScript syntax
         run: node --check public/app.js
 
+      - name: Test website assets and PWA configuration
+        run: node --test public/site-smoke.test.cjs
+
       - name: Check service worker syntax
         run: node --check public/sw.js
 
