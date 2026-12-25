@@ -73,6 +73,24 @@ def valid_price(value):
         return False
     return math.isfinite(price) and price > 0
 
+def ticker_is_fresh(ticker, now_ms=None, max_age_ms=300000):
+    """Reject invalid prices and timestamped tickers older than five minutes."""
+    if not isinstance(ticker, dict) or not valid_price(ticker.get("last")):
+        return False
+    stamp = ticker.get("timestamp")
+    # Some exchanges omit ticker timestamps; retain compatibility but freshness
+    # cannot be independently verified for those responses.
+    if stamp is None:
+        return True
+    try:
+        stamp = float(stamp)
+    except (TypeError, ValueError):
+        return False
+    if not math.isfinite(stamp) or stamp <= 0:
+        return False
+    current = now_ms if now_ms is not None else time.time() * 1000
+    return stamp <= current + 60000 and current - stamp <= max_age_ms
+
 def valid_ohlcv(df):
     """Reject malformed candles before indicators are calculated."""
     required = ["open", "high", "low", "close", "volume"]
@@ -245,8 +263,12 @@ def fetch_exchange(exchange_id):
         if quote_volume is None:
             base_vol, last = ticker.get("baseVolume"), ticker.get("last")
             quote_volume = (base_vol or 0) * (last or 0)
-        if float(quote_volume or 0) >= MIN_QUOTE_VOLUME_USDT:
-            candidates.append((symbol, float(quote_volume)))
+        try:
+            quote_volume = float(quote_volume or 0)
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(quote_volume) and quote_volume >= MIN_QUOTE_VOLUME_USDT:
+            candidates.append((symbol, quote_volume))
     candidates.sort(key=lambda x: x[1], reverse=True)
     return ex, [s for s, _ in candidates[:MAX_SYMBOLS_PER_EXCHANGE]], tickers
 
@@ -286,7 +308,7 @@ def main():
                     continue
                 ticker = tickers.get(sig["symbol"], {})
                 price = ticker.get("last")
-                if valid_price(price):
+                if ticker_is_fresh(ticker):
                     current[sid] = update_signal(sig, float(price))
         except Exception as e:
             print(f"[WARN] {exid} ticker refresh failed: {type(e).__name__}: {e}")
@@ -301,7 +323,7 @@ def main():
                     df = pd.DataFrame(candles, columns=["timestamp","open","high","low","close","volume"])
                     ticker = tickers.get(symbol, {})
                     last_price = ticker.get("last")
-                    if not valid_price(last_price):
+                    if not ticker_is_fresh(ticker):
                         continue
                     candidate = create_candidate(exid, symbol, df, ticker)
                     if candidate:
