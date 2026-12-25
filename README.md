@@ -9,7 +9,8 @@ A mobile-first public crypto signal dashboard with:
 - No fabricated signals: the starter scanner emits a signal only when its configured checks pass.
 
 ## Important limitations
-- Public exchange endpoints can rate-limit, fail, or change.
+- Public exchange endpoints can rate-limit, fail, or change. The scanner is configured for ten CCXT venues: Binance, Bybit, OKX (formerly OKEx), Bitget, KuCoin, Gate.io, MEXC, HTX, BingX and CoinEx. Actual country access, account eligibility, spot-pair availability and endpoint support vary by exchange and may change; configuration does not mean every service is legally or reliably available in Pakistan.
+- The scanner currently uses public spot USDT market data only; it does not connect user accounts or execute trades. It scans at most 15 liquid symbols per configured exchange per run, and gracefully skips venues whose public ticker/OHLCV methods are unavailable.
 - GitHub Actions scheduled jobs are best-effort, not guaranteed to run exactly every 5 minutes or 24/7.
 - The scanner is a technical prototype, not a validated profitable strategy.
 - `history.json` stores the latest known state per signal ID; `signal_events.json` separately records observed lifecycle transitions. The event ledger is append-only in scanner logic, but is not tamper-proof storage.
@@ -37,7 +38,7 @@ After deployment, open the Pages URL on Android Chrome and choose **Add to Home 
 
 ## Scanner configuration
 Edit `scanner/scan.py`:
-- `EXCHANGES`: public exchanges to scan.
+- `EXCHANGES`: ten configured public exchanges to scan (Binance, Bybit, OKX, Bitget, KuCoin, Gate.io, MEXC, HTX, BingX, CoinEx).
 - `MAX_SYMBOLS_PER_EXCHANGE`: maximum markets per exchange per run.
 - `TIMEFRAME`: candle timeframe.
 - `MIN_QUOTE_VOLUME_USDT`: minimum 24h quote volume filter.
