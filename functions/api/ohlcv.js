@@ -49,6 +49,10 @@ export function normalizeCandles(exchange, rows, interval, now = Date.now()) {
     previousStart = _start;
   }
   if (unique.length < 30) throw new Error("Not enough closed candles");
+  const latestCloseTime = unique.at(-1).time * 1000 + duration;
+  if (now - latestCloseTime > duration * 2) {
+    throw new Error("Latest closed candle is stale");
+  }
   return unique.slice(-MAX_LIMIT);
 }
 
