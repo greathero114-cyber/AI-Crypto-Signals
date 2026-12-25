@@ -304,6 +304,28 @@ def signal_is_expired(signal, cutoff):
         raise RuntimeError("Refusing to continue: signal creation timestamp has no timezone")
     return created < cutoff
 
+def validate_signal_records(records, label):
+    """Reject incomplete signal objects before scanner code indexes their fields."""
+    valid_statuses = {"WAITING", "ENTRY_HIT", "TARGET_HIT", "STOP_LOSS", "TARGETS_COMPLETE", "EXPIRED", "CANCELLED"}
+    for signal in records:
+        if not isinstance(signal, dict):
+            raise RuntimeError(f"Refusing to continue: {label} signal record is invalid")
+        required_text = ("id", "exchange", "symbol", "side", "status", "created_at")
+        if any(not isinstance(signal.get(key), str) or not signal[key].strip() for key in required_text):
+            raise RuntimeError(f"Refusing to continue: {label} signal record is incomplete")
+        if signal["side"] not in ("LONG", "SHORT") or signal["status"] not in valid_statuses:
+            raise RuntimeError(f"Refusing to continue: {label} signal state is invalid")
+        if not valid_price(signal.get("entry")) or not valid_price(signal.get("stop_loss")):
+            raise RuntimeError(f"Refusing to continue: {label} signal prices are invalid")
+        targets = signal.get("targets")
+        if not isinstance(targets, list) or not targets or any(
+            not isinstance(target, dict) or not valid_price(target.get("price"))
+            for target in targets
+        ):
+            raise RuntimeError(f"Refusing to continue: {label} signal targets are invalid")
+    return True
+
+
 def index_signals(records, label):
     """Validate signal records and reject duplicate IDs instead of silently overwriting."""
     indexed = {}
@@ -398,6 +420,8 @@ def main():
         raise RuntimeError("Refusing to continue: signals.json has an invalid structure")
     if not isinstance(history, dict) or not isinstance(history.get("signals"), list):
         raise RuntimeError("Refusing to continue: history.json has an invalid structure")
+    validate_signal_records(live["signals"], "live")
+    validate_signal_records(history["signals"], "history")
     current = index_signals(live["signals"], "live")
     previous = json.loads(json.dumps(current))
     event_ledger = read_json(EVENTS_FILE, {"events": []})
