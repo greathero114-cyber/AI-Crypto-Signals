@@ -6,9 +6,22 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pandas as pd
+import ccxt
 
-from scanner.scan import create_candidate, read_json, write_json, supported_spot_market, update_signal, valid_price, valid_ohlcv, ticker_is_fresh, index_signals, validate_event_records
+from scanner.scan import EXCHANGES, create_candidate, read_json, write_json, supported_spot_market, update_signal, valid_price, valid_ohlcv, ticker_is_fresh, index_signals, validate_event_records
 from scanner.indicators import INDICATOR_REGISTRY, calculate_indicators
+
+
+class ExchangeCoverageTests(unittest.TestCase):
+    def test_configures_ten_unique_ccxt_exchanges(self):
+        self.assertEqual(len(EXCHANGES), 10)
+        self.assertEqual(len(set(EXCHANGES)), 10)
+        for exchange_id in EXCHANGES:
+            self.assertTrue(hasattr(ccxt, exchange_id), exchange_id)
+
+    def test_includes_requested_major_exchanges(self):
+        for exchange_id in ("binance", "okx", "bybit", "bitget", "kucoin"):
+            self.assertIn(exchange_id, EXCHANGES)
 
 
 class MarketUniverseTests(unittest.TestCase):
