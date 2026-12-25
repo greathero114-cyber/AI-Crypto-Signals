@@ -92,10 +92,13 @@ export async function onRequest({ request }) {
   const exchange = (params.get("exchange") || "binance").toLowerCase();
   const symbol = (params.get("symbol") || "BTCUSDT").toUpperCase();
   const interval = params.get("interval") || "1h";
-  const limit = Math.min(MAX_LIMIT, Math.max(30, Number.parseInt(params.get("limit") || "200", 10) || 200));
+  const rawLimit = params.get("limit");
+  const parsedLimit = rawLimit === null ? 200 : (/^\\d+$/.test(rawLimit) ? Number(rawLimit) : NaN);
   if (!EXCHANGES.has(exchange)) return json({ error: "Exchange is not enabled for chart data" }, 400);
   if (!SYMBOLS.has(symbol)) return json({ error: "Symbol is not supported" }, 400);
   if (!INTERVALS[interval]) return json({ error: "Timeframe is not supported" }, 400);
+  if (!Number.isSafeInteger(parsedLimit) || parsedLimit <= 0) return json({ error: "Limit must be a positive whole number" }, 400);
+  const limit = Math.min(MAX_LIMIT, Math.max(30, parsedLimit));
   try {
     const response = await fetch(requestUrl(exchange, symbol, interval, limit), {
       headers: { accept: "application/json", "user-agent": "AI-Crypto-Signals-Public-Chart/1.0" },
