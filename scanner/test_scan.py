@@ -273,6 +273,15 @@ class SignalLifecycleTests(unittest.TestCase):
         invalid_target_flag = self.signal()
         invalid_target_flag["targets"] = [{"price": 105.0, "hit": "yes"}]
         malformed.append(invalid_target_flag)
+        invalid_entry_flag = self.signal()
+        invalid_entry_flag["entry_hit"] = "false"
+        malformed.append(invalid_entry_flag)
+        invalid_status = self.signal()
+        invalid_status["status"] = "UNKNOWN"
+        malformed.append(invalid_status)
+        empty_targets = self.signal()
+        empty_targets["targets"] = []
+        malformed.append(empty_targets)
         for signal in malformed:
             with self.subTest(signal=signal):
                 original = dict(signal)
