@@ -333,8 +333,12 @@ def validate_signal_records(records, label):
             valid_levels = stop > entry and all(level < entry for level in levels) and levels == sorted(levels, reverse=True)
         if not valid_levels:
             raise RuntimeError(f"Refusing to continue: {label} signal price levels are inconsistent")
-        if signal["status"] in ("ENTRY_HIT", "TARGET_HIT", "STOP_LOSS", "TARGETS_COMPLETE") and not signal["entry_hit"]:
+        any_target_hit = any(target.get("hit", False) for target in targets)
+        if (signal["status"] in ("ENTRY_HIT", "TARGET_HIT", "STOP_LOSS", "TARGETS_COMPLETE")
+                or any_target_hit) and not signal["entry_hit"]:
             raise RuntimeError(f"Refusing to continue: {label} signal status conflicts with entry flag")
+        if signal["status"] == "WAITING" and signal["entry_hit"]:
+            raise RuntimeError(f"Refusing to continue: {label} waiting signal has a hit entry")
         if signal["status"] == "TARGETS_COMPLETE" and not all(target["hit"] for target in targets):
             raise RuntimeError(f"Refusing to continue: {label} completed signal has unhit targets")
         if signal["status"] == "TARGET_HIT" and not any(target["hit"] for target in targets):
