@@ -48,4 +48,4 @@ The scanner may correctly produce zero signals when market conditions do not pas
 - Event records are append-only by application logic, not cryptographically protected against repository administrators or forced history rewrites.
 
 
-Scanner input safety: candidate generation rejects non-finite or non-positive prices, malformed OHLCV rows, negative volume, impossible candle ranges, and duplicate or out-of-order timestamps. These checks are covered by the scanner unit tests.
+Scanner input safety: candidate generation rejects non-finite or non-positive prices, malformed OHLCV rows, negative volume, impossible candle ranges, duplicate or out-of-order timestamps, and timestamped ticker prices older than five minutes. Exchanges that omit ticker timestamps remain compatible, but their freshness cannot be independently verified. Invalid or non-finite quote-volume values are ignored. These checks are covered by the scanner unit tests.
