@@ -225,12 +225,24 @@ def create_candidate(exchange_name, symbol, df, ticker):
     }
 
 def update_signal(signal, price):
-    if not valid_price(price):
+    # Malformed stored records must not crash the full scan or create false hits.
+    if not isinstance(signal, dict) or not valid_price(price):
+        return signal
+    side = signal.get("side")
+    if side not in ("LONG", "SHORT"):
+        return signal
+    if not valid_price(signal.get("entry")) or not valid_price(signal.get("stop_loss")):
+        return signal
+    targets = signal.get("targets")
+    if not isinstance(targets, list) or any(
+        not isinstance(target, dict) or not valid_price(target.get("price"))
+        or not isinstance(target.get("hit", False), bool)
+        for target in targets
+    ):
         return signal
     price = float(price)
     signal["last_price"] = price
     signal["updated_at"] = now()
-    side = signal["side"]
     entry = float(signal["entry"])
     sl = float(signal["stop_loss"])
 
