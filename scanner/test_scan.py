@@ -436,6 +436,12 @@ class DataIntegrityTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "duplicate signal ID"):
             index_signals(records, "live")
 
+    def test_signal_index_rejects_blank_and_unhashable_identifiers(self):
+        for signal_id in ("", "   ", [], {}):
+            with self.subTest(signal_id=signal_id):
+                with self.assertRaisesRegex(RuntimeError, "record is invalid"):
+                    index_signals([{"id": signal_id}], "live")
+
     def test_signal_index_accepts_unique_records(self):
         result = index_signals([{"id": "a"}, {"id": "b"}], "history")
         self.assertEqual(set(result), {"a", "b"})
