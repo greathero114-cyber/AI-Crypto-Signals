@@ -9,7 +9,7 @@ A mobile-first public crypto signal dashboard with:
 - No fabricated signals: the starter scanner emits a signal only when its configured checks pass.
 
 ## Important limitations
-- Public exchange endpoints can rate-limit, fail, or change. The scanner is configured for ten CCXT venues: Binance, Bybit, OKX (formerly OKEx), Bitget, KuCoin, Gate, MEXC, HTX, BingX and CoinEx. Actual country access, account eligibility, spot-pair availability and endpoint support vary by exchange and may change; configuration does not mean every service is legally or reliably available in Pakistan.
+- Public exchange endpoints can rate-limit, fail, or change. The scanner is configured for ten CCXT venues: Binance, Bybit, OKX (formerly OKEx), Bitget, KuCoin, Gate, MEXC, HTX, BingX and Poloniex. Actual country access, account eligibility, spot-pair availability and endpoint support vary by exchange and may change; configuration does not mean every service is legally or reliably available in Pakistan.
 - The scanner currently uses public spot USDT market data only; it does not connect user accounts or execute trades. It scans at most 15 liquid symbols per configured exchange per run, and gracefully skips venues whose public ticker/OHLCV methods are unavailable.
 - GitHub Actions scheduled jobs are best-effort, not guaranteed to run exactly every 5 minutes or 24/7.
 - The scanner is a technical prototype, not a validated profitable strategy.
