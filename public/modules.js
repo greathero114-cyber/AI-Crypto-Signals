@@ -2,7 +2,7 @@
   "use strict";
   const definitions=[
     {id:"signals",name:"Crypto Signals",status:"available",enabled:true,element:"signals"},
-    {id:"tradingView",name:"AI Trading View",status:"available",enabled:true,element:"tradingView"},
+    {id:"tradingView",name:"Trading View",status:"available",enabled:true,element:"tradingView"},
     {id:"freeEarning",name:"Free Earning",status:"planned",enabled:false},
     {id:"academy",name:"Trading Academy",status:"planned",enabled:false},
     {id:"coinAnalyst",name:"AI Coin Analyst",status:"planned",enabled:false},
