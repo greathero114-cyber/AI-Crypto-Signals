@@ -4,7 +4,10 @@ from pathlib import Path
 
 import ccxt
 import pandas as pd
-from scanner.indicators import calculate_indicators
+try:
+    from .indicators import calculate_indicators
+except ImportError:  # Support direct execution by the scheduled scanner script.
+    from indicators import calculate_indicators
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "public" / "data"
