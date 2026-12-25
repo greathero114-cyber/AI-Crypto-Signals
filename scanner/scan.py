@@ -4,6 +4,7 @@ from pathlib import Path
 
 import ccxt
 import pandas as pd
+from scanner.indicators import calculate_indicators
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "public" / "data"
@@ -167,6 +168,8 @@ def create_candidate(exchange_name, symbol, df, ticker):
     if risk <= 0 or (abs(targets[-1] - last) / risk) < MIN_RR:
         return None
 
+    indicator_snapshot = calculate_indicators(df)
+
     return {
         "id": str(uuid.uuid4()),
         "symbol": symbol,
@@ -183,7 +186,8 @@ def create_candidate(exchange_name, symbol, df, ticker):
         "last_price": round(last, 10),
         "data_source": "public exchange OHLCV",
         "market_type": "SPOT",
-        "strategy_version": "prototype-0.2-spot-only"
+        "strategy_version": "prototype-0.2-spot-only",
+        "indicators": indicator_snapshot
     }
 
 def update_signal(signal, price):
