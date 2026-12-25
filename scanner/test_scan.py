@@ -1,9 +1,12 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import pandas as pd
 
-from scanner.scan import create_candidate, supported_spot_market, update_signal
+from scanner.scan import create_candidate, read_json, supported_spot_market, update_signal
 
 
 class MarketUniverseTests(unittest.TestCase):
@@ -163,6 +166,28 @@ class SignalEventLedgerTests(unittest.TestCase):
         from scanner.scan import build_signal_events
         legacy = self.signal()
         self.assertEqual(build_signal_events({"signal-1": legacy}, {"signal-1": legacy}), [])
+
+
+
+
+class SafeDataReadTests(unittest.TestCase):
+    def test_missing_file_uses_default(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'missing.json'
+            self.assertEqual(read_json(path, {'signals': []}), {'signals': []})
+
+    def test_corrupt_existing_file_fails_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'signals.json'
+            path.write_text('{\"signals\": [')
+            with self.assertRaisesRegex(RuntimeError, 'Refusing to continue'):
+                read_json(path, {'signals': []})
+
+    def test_valid_json_is_read(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'signals.json'
+            path.write_text(json.dumps({'signals': [{'id': 's1'}]}))
+            self.assertEqual(read_json(path, {}), {'signals': [{'id': 's1'}]})
 
 
 if __name__ == "__main__":
