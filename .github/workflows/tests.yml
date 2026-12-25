@@ -34,3 +34,6 @@ jobs:
 
       - name: Check frontend JavaScript syntax
         run: node --check public/app.js
+
+      - name: Test technical analysis engine
+        run: node --test public/analysis.test.cjs
