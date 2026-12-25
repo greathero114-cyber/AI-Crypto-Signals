@@ -8,7 +8,7 @@ from unittest.mock import patch
 import pandas as pd
 import ccxt
 
-from scanner.scan import EXCHANGES, create_candidate, read_json, write_json, supported_spot_market, update_signal, valid_price, valid_ohlcv, ticker_is_fresh, index_signals, validate_event_records
+from scanner.scan import EXCHANGES, create_candidate, read_json, write_json, supported_spot_market, update_signal, valid_price, valid_quote_volume, valid_ohlcv, ticker_is_fresh, index_signals, validate_event_records
 from scanner.indicators import INDICATOR_REGISTRY, calculate_indicators
 
 
@@ -51,6 +51,16 @@ class MarketUniverseTests(unittest.TestCase):
         self.assertFalse(supported_spot_market(self.market(base="BTCUP")))
         self.assertFalse(supported_spot_market(self.market(base="ETH3L")))
 
+
+
+class QuoteVolumeValidationTests(unittest.TestCase):
+    def test_accepts_finite_nonnegative_quote_volume(self):
+        for value in (0, 1, "2500000.5"):
+            self.assertTrue(valid_quote_volume(value), value)
+
+    def test_rejects_invalid_quote_volume(self):
+        for value in (None, "bad", True, False, -1, float("nan"), float("inf"), -float("inf")):
+            self.assertFalse(valid_quote_volume(value), value)
 
 
 class TickerFreshnessTests(unittest.TestCase):
