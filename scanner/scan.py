@@ -346,9 +346,9 @@ def index_signals(records, label):
     """Validate signal records and reject duplicate IDs instead of silently overwriting."""
     indexed = {}
     for signal in records:
-        if not isinstance(signal, dict) or not signal.get("id"):
+        signal_id = signal.get("id") if isinstance(signal, dict) else None
+        if not isinstance(signal_id, str) or not signal_id.strip():
             raise RuntimeError(f"Refusing to continue: {label} signal record is invalid")
-        signal_id = signal["id"]
         if signal_id in indexed:
             raise RuntimeError(f"Refusing to continue: duplicate signal ID in {label}")
         indexed[signal_id] = signal
