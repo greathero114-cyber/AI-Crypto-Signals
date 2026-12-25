@@ -62,6 +62,11 @@
         </div>
       </details>
       <div id="tvReadings" class="indicator-readings"><div class="empty">Indicator readings will appear after the chart loads.</div></div>
+      <section class="technical-analysis" aria-labelledby="technicalAnalysisTitle">
+        <div class="analysis-heading"><h3 id="technicalAnalysisTitle">Automated market analysis</h3><span class="analysis-tag">RULE-BASED · NOT AI</span></div>
+        <p class="analysis-intro">A transparent summary of indicator agreement and recent swing levels. It does not generate a trade signal.</p>
+        <div id="tvAnalysis" class="analysis-body" aria-live="polite"><p>Analysis will appear when market candles load.</p></div>
+      </section>
       <p class="tv-disclaimer">Indicator calculations are educational market context, not guaranteed signals. Public exchange data may be delayed, unavailable or rate-limited. This chart does not place trades.</p>
     </section>
 
@@ -83,6 +88,7 @@
 
   <footer><span>AI Crypto Signals</span><span>Public beta · No exchange access</span></footer>
   <script src="https://unpkg.com/lightweight-charts@5.3.0/dist/lightweight-charts.standalone.production.js"></script>
+  <script src="./analysis.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
