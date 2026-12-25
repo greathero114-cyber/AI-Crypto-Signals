@@ -358,11 +358,12 @@ def validate_event_records(events):
     """Validate event shape and uniqueness before appending to the ledger."""
     seen = set()
     for event in events:
-        if not isinstance(event, dict) or not event.get("event_id"):
+        event_id = event.get("event_id") if isinstance(event, dict) else None
+        if not isinstance(event_id, str) or not event_id.strip():
             raise RuntimeError("Refusing to continue: event ledger contains an invalid record")
-        if event["event_id"] in seen:
+        if event_id in seen:
             raise RuntimeError("Refusing to continue: duplicate event ID in ledger")
-        seen.add(event["event_id"])
+        seen.add(event_id)
     return True
 
 def build_signal_events(previous_signals, current_signals, existing_events=None):
