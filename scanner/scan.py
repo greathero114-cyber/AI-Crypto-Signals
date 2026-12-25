@@ -108,6 +108,8 @@ def ticker_is_fresh(ticker, now_ms=None, max_age_ms=300000):
     # cannot be independently verified for those responses.
     if stamp is None:
         return True
+    if isinstance(stamp, bool):
+        return False
     try:
         stamp = float(stamp)
     except (TypeError, ValueError):
