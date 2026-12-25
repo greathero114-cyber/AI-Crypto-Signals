@@ -93,7 +93,7 @@ export async function onRequest({ request }) {
   const symbol = (params.get("symbol") || "BTCUSDT").toUpperCase();
   const interval = params.get("interval") || "1h";
   const rawLimit = params.get("limit");
-  const parsedLimit = rawLimit === null ? 200 : (/^\\d+$/.test(rawLimit) ? Number(rawLimit) : NaN);
+  const parsedLimit = rawLimit === null ? 200 : (/^\d+$/.test(rawLimit) ? Number(rawLimit) : NaN);
   if (!EXCHANGES.has(exchange)) return json({ error: "Exchange is not enabled for chart data" }, 400);
   if (!SYMBOLS.has(symbol)) return json({ error: "Symbol is not supported" }, 400);
   if (!INTERVALS[interval]) return json({ error: "Timeframe is not supported" }, 400);
