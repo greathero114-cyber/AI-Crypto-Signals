@@ -109,6 +109,21 @@ def valid_quote_volume(value):
         return False
     return math.isfinite(volume) and volume >= 0
 
+def ticker_quote_volume_usdt(ticker):
+    """Return validated USDT quote volume, deriving it safely when needed."""
+    if not isinstance(ticker, dict):
+        return None
+    quote_volume = ticker.get("quoteVolume")
+    if quote_volume is None:
+        base_volume = ticker.get("baseVolume")
+        last_price = ticker.get("last")
+        if not valid_quote_volume(base_volume) or not valid_price(last_price):
+            return None
+        quote_volume = float(base_volume) * float(last_price)
+    if not valid_quote_volume(quote_volume):
+        return None
+    return float(quote_volume)
+
 def ticker_is_fresh(ticker, now_ms=None, max_age_ms=300000):
     """Reject invalid prices and timestamped tickers older than five minutes."""
     if not isinstance(ticker, dict) or not valid_price(ticker.get("last")):
@@ -325,14 +340,8 @@ def fetch_exchange(exchange_id):
         if not supported_spot_market(market):
             continue
         ticker = tickers.get(symbol) or {}
-        quote_volume = ticker.get("quoteVolume")
-        if quote_volume is None:
-            base_vol, last = ticker.get("baseVolume"), ticker.get("last")
-            quote_volume = (base_vol or 0) * (last or 0)
-        if not valid_quote_volume(quote_volume):
-            continue
-        quote_volume = float(quote_volume)
-        if quote_volume >= MIN_QUOTE_VOLUME_USDT:
+        quote_volume = ticker_quote_volume_usdt(ticker)
+        if quote_volume is not None and quote_volume >= MIN_QUOTE_VOLUME_USDT:
             candidates.append((symbol, quote_volume))
     candidates.sort(key=lambda x: x[1], reverse=True)
     return ex, [s for s, _ in candidates[:MAX_SYMBOLS_PER_EXCHANGE]], tickers
