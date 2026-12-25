@@ -73,6 +73,15 @@ test("API validates exchange, symbol, timeframe and method before fetching", asy
   assert.equal((await call("", "POST")).status, 405);
 });
 
+test("API rejects malformed, fractional and unsafe candle limits", async () => {
+  const call = query => onRequest({ request: new Request("https://example.test/api/ohlcv?" + query) });
+  for (const limit of ["abc", "20oops", "1.5", "-1", "9007199254740992"]) {
+    const response = await call("limit=" + encodeURIComponent(limit));
+    assert.equal(response.status, 400, limit);
+    assert.deepEqual(await response.json(), { error: "Limit must be a positive whole number" });
+  }
+});
+
 test("API normalizes mocked Bybit and OKX venue envelopes", async () => {
   const originalFetch = globalThis.fetch;
   const nowActual = Date.now();
