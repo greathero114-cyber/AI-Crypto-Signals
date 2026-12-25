@@ -221,11 +221,27 @@ def main():
     DATA.mkdir(exist_ok=True)
     live = read_json(LIVE_FILE, {"updated_at": None, "signals": []})
     history = read_json(HISTORY_FILE, {"updated_at": None, "signals": []})
-    current = {s["id"]: s for s in live.get("signals", [])}
+    if not isinstance(live, dict) or not isinstance(live.get("signals"), list):
+        raise RuntimeError("Refusing to continue: signals.json has an invalid structure")
+    if not isinstance(history, dict) or not isinstance(history.get("signals"), list):
+        raise RuntimeError("Refusing to continue: history.json has an invalid structure")
+    current = {}
+    for signal in live["signals"]:
+        if not isinstance(signal, dict) or not signal.get("id"):
+            raise RuntimeError("Refusing to continue: live signal record is invalid")
+        current[signal["id"]] = signal
     previous = json.loads(json.dumps(current))
     event_ledger = read_json(EVENTS_FILE, {"events": []})
-    events = event_ledger.get("events", []) if isinstance(event_ledger, dict) else []
-    archived = {s["id"]: s for s in history.get("signals", [])}
+    if not isinstance(event_ledger, dict) or not isinstance(event_ledger.get("events", []), list):
+        raise RuntimeError("Refusing to continue: signal_events.json has an invalid structure")
+    events = event_ledger.get("events", [])
+    if any(not isinstance(event, dict) or not event.get("event_id") for event in events):
+        raise RuntimeError("Refusing to continue: event ledger contains an invalid record")
+    archived = {}
+    for signal in history["signals"]:
+        if not isinstance(signal, dict) or not signal.get("id"):
+            raise RuntimeError("Refusing to continue: history signal record is invalid")
+        archived[signal["id"]] = signal
 
     # Refresh existing active signals using public tickers where possible.
     for exid in EXCHANGES:
