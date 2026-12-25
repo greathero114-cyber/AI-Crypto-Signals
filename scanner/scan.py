@@ -204,6 +204,29 @@ def update_signal(signal, price):
             signal["status"] = "TARGET_HIT"
     return signal
 
+def index_signals(records, label):
+    """Validate signal records and reject duplicate IDs instead of silently overwriting."""
+    indexed = {}
+    for signal in records:
+        if not isinstance(signal, dict) or not signal.get("id"):
+            raise RuntimeError(f"Refusing to continue: {label} signal record is invalid")
+        signal_id = signal["id"]
+        if signal_id in indexed:
+            raise RuntimeError(f"Refusing to continue: duplicate signal ID in {label}")
+        indexed[signal_id] = signal
+    return indexed
+
+def validate_event_records(events):
+    """Validate event shape and uniqueness before appending to the ledger."""
+    seen = set()
+    for event in events:
+        if not isinstance(event, dict) or not event.get("event_id"):
+            raise RuntimeError("Refusing to continue: event ledger contains an invalid record")
+        if event["event_id"] in seen:
+            raise RuntimeError("Refusing to continue: duplicate event ID in ledger")
+        seen.add(event["event_id"])
+    return True
+
 def build_signal_events(previous_signals, current_signals, existing_events=None):
     """Return newly observed lifecycle events without mutating prior records."""
     import hashlib
@@ -280,23 +303,14 @@ def main():
         raise RuntimeError("Refusing to continue: signals.json has an invalid structure")
     if not isinstance(history, dict) or not isinstance(history.get("signals"), list):
         raise RuntimeError("Refusing to continue: history.json has an invalid structure")
-    current = {}
-    for signal in live["signals"]:
-        if not isinstance(signal, dict) or not signal.get("id"):
-            raise RuntimeError("Refusing to continue: live signal record is invalid")
-        current[signal["id"]] = signal
+    current = index_signals(live["signals"], "live")
     previous = json.loads(json.dumps(current))
     event_ledger = read_json(EVENTS_FILE, {"events": []})
     if not isinstance(event_ledger, dict) or not isinstance(event_ledger.get("events", []), list):
         raise RuntimeError("Refusing to continue: signal_events.json has an invalid structure")
     events = event_ledger.get("events", [])
-    if any(not isinstance(event, dict) or not event.get("event_id") for event in events):
-        raise RuntimeError("Refusing to continue: event ledger contains an invalid record")
-    archived = {}
-    for signal in history["signals"]:
-        if not isinstance(signal, dict) or not signal.get("id"):
-            raise RuntimeError("Refusing to continue: history signal record is invalid")
-        archived[signal["id"]] = signal
+    validate_event_records(events)
+    archived = index_signals(history["signals"], "history")
 
     # Refresh existing active signals using public tickers where possible.
     for exid in EXCHANGES:
