@@ -18,6 +18,24 @@ MIN_RR = 2.0
 HISTORY_LIMIT = 5000
 STALE_AFTER_MINUTES = 180
 
+STABLE_BASES = {"USDT", "USDC", "BUSD", "TUSD", "FDUSD", "USDE", "DAI", "USDP", "PYUSD", "USDS", "USD1", "USDD", "USTC", "EURC", "EUR", "GBP", "TRY", "BRL"}
+LEVERAGED_SUFFIXES = ("UP", "DOWN", "BULL", "BEAR", "2L", "2S", "3L", "3S", "5L", "5S")
+
+def supported_spot_market(market):
+    """Accept active USDT-quoted spot pairs only; reject stable bases/contracts."""
+    if not market or not market.get("active", True):
+        return False
+    if market.get("quote") != "USDT" or not market.get("spot"):
+        return False
+    if market.get("swap") or market.get("future") or market.get("contract"):
+        return False
+    base = str(market.get("base") or "").upper()
+    if not base or base in STABLE_BASES:
+        return False
+    if any(base.endswith(suffix) for suffix in LEVERAGED_SUFFIXES):
+        return False
+    return True
+
 def now():
     return datetime.now(timezone.utc).isoformat()
 
@@ -45,6 +63,10 @@ def rsi(series, period=14):
 
 def create_candidate(exchange_name, symbol, df, ticker):
     # Conservative prototype conditions. Not a validated profitable strategy.
+    if len(df) < 60:
+        return None
+    # Ignore the currently-forming candle; only closed candles may create a signal.
+    df = df.iloc[:-1].copy()
     if len(df) < 60:
         return None
     close = df["close"]
@@ -88,7 +110,8 @@ def create_candidate(exchange_name, symbol, df, ticker):
         "updated_at": now(),
         "last_price": round(last, 10),
         "data_source": "public exchange OHLCV",
-        "strategy_version": "prototype-0.1"
+        "market_type": "SPOT",
+        "strategy_version": "prototype-0.2-spot-only"
     }
 
 def update_signal(signal, price):
@@ -133,11 +156,7 @@ def fetch_exchange(exchange_id):
     tickers = ex.fetch_tickers()
     candidates = []
     for symbol, market in ex.markets.items():
-        if not market.get("active", True):
-            continue
-        if market.get("quote") != "USDT":
-            continue
-        if not (market.get("spot") or market.get("swap")):
+        if not supported_spot_market(market):
             continue
         ticker = tickers.get(symbol) or {}
         quote_volume = ticker.get("quoteVolume")
@@ -177,9 +196,13 @@ def main():
             ex, symbols, tickers = fetch_exchange(exid)
             for symbol in symbols:
                 try:
-                    candles = ex.fetch_ohlcv(symbol, timeframe=TIMEFRAME, limit=100)
+                    candles = ex.fetch_ohlcv(symbol, timeframe=TIMEFRAME, limit=101)
                     df = pd.DataFrame(candles, columns=["timestamp","open","high","low","close","volume"])
-                    candidate = create_candidate(exid, symbol, df, tickers.get(symbol, {}))
+                    ticker = tickers.get(symbol, {})
+                    last_price = ticker.get("last")
+                    if not last_price or float(last_price) <= 0:
+                        continue
+                    candidate = create_candidate(exid, symbol, df, ticker)
                     if candidate:
                         # Avoid duplicate open signals for same exchange/symbol/side.
                         exists = any(s["exchange"] == exid and s["symbol"] == symbol and
