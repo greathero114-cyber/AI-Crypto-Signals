@@ -33,10 +33,12 @@ export function normalizeCandles(exchange, rows, interval, now = Date.now()) {
   }).filter(candle => candle._start + duration <= now)
     .sort((a, b) => a._start - b._start);
   const unique = [];
+  let previousStart = null;
   for (const candle of candles) {
-    if (unique.length && unique[unique.length - 1]._start === candle._start) continue;
+    if (previousStart === candle._start) continue;
     const { _start, ...publicCandle } = candle;
     unique.push(publicCandle);
+    previousStart = _start;
   }
   if (unique.length < 30) throw new Error("Not enough closed candles");
   return unique.slice(-MAX_LIMIT);
