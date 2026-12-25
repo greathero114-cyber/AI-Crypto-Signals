@@ -12,7 +12,7 @@ const MAX_LIMIT = 200;
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=15", "x-content-type-options": "nosniff" }
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": status === 200 ? "public, max-age=15" : "no-store", "x-content-type-options": "nosniff" }
   });
 }
 
