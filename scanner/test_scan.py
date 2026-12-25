@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from scanner.scan import create_candidate, read_json, supported_spot_market, update_signal, valid_price, valid_ohlcv, ticker_is_fresh, index_signals, validate_event_records
+from scanner.scan import create_candidate, read_json, write_json, supported_spot_market, update_signal, valid_price, valid_ohlcv, ticker_is_fresh, index_signals, validate_event_records
 
 
 class MarketUniverseTests(unittest.TestCase):
@@ -241,6 +241,26 @@ class DataIntegrityTests(unittest.TestCase):
     def test_event_ledger_rejects_malformed_records(self):
         with self.assertRaisesRegex(RuntimeError, "invalid record"):
             validate_event_records([{"type": "TARGET_HIT"}])
+
+
+class AtomicDataWriteTests(unittest.TestCase):
+    def test_write_json_replaces_file_with_valid_json_and_cleans_temp(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "signals.json"
+            path.write_text('{"old": true}')
+            write_json(path, {"signals": [{"id": "new"}]})
+            self.assertEqual(json.loads(path.read_text()), {"signals": [{"id": "new"}]})
+            self.assertEqual(list(Path(directory).glob("*.tmp")), [])
+            self.assertEqual(list(Path(directory).glob(".*.tmp")), [])
+
+    def test_serialization_failure_preserves_original_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "signals.json"
+            path.write_text('{"safe": true}')
+            with self.assertRaises(TypeError):
+                write_json(path, {"not_json": object()})
+            self.assertEqual(json.loads(path.read_text()), {"safe": True})
+            self.assertEqual(list(Path(directory).glob(".*.tmp")), [])
 
 
 class SafeDataReadTests(unittest.TestCase):
