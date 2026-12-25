@@ -49,6 +49,7 @@ test("Cloudflare Pages security headers enforce safe defaults", () => {
   }
   assert.match(headers, /Content-Security-Policy:.*default-src 'self'/);
   assert.match(headers, /script-src 'self' https:\/\/unpkg\.com/);
+  assert.match(headers, /style-src 'self' 'unsafe-inline'/);
   assert.match(headers, /object-src 'none'/);
   assert.match(headers, /frame-ancestors 'none'/);
 });
