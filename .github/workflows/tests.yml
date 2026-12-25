@@ -35,6 +35,12 @@ jobs:
       - name: Check frontend JavaScript syntax
         run: node --check public/app.js
 
+      - name: Check service worker syntax
+        run: node --check public/sw.js
+
+      - name: Test service worker cache lifecycle
+        run: node --test public/sw.test.cjs
+
       - name: Test technical analysis engine
         run: node --test public/analysis.test.cjs
       
