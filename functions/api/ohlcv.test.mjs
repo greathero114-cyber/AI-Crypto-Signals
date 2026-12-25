@@ -66,7 +66,7 @@ test("API normalizes mocked Bybit and OKX venue envelopes", async () => {
   const originalFetch = globalThis.fetch;
   const nowActual = Date.now();
   const rows = Array.from({ length: 40 }, (_, i) => [
-    String(nowActual - (42 - i) * 3_600_000), "100", "105", "95", "102", "12"
+    String(nowActual - (41 - i) * 3_600_000), "100", "105", "95", "102", "12"
   ]);
   try {
     for (const exchange of ["bybit", "okx"]) {
@@ -93,7 +93,7 @@ test("API normalizes mocked Bybit and OKX venue envelopes", async () => {
 test("API returns normalized data from a mocked public venue response", async () => {
   const originalFetch = globalThis.fetch;
   const nowActual = Date.now();
-  const payload = Array.from({ length: 40 }, (_, i) => [nowActual - (42 - i) * 3_600_000, "100", "105", "95", "102", "12"]);
+  const payload = Array.from({ length: 40 }, (_, i) => [nowActual - (41 - i) * 3_600_000, "100", "105", "95", "102", "12"]);
   globalThis.fetch = async () => new Response(JSON.stringify(payload), { status: 200, headers: { "content-type": "application/json" } });
   try {
     const response = await onRequest({ request: new Request("https://example.test/api/ohlcv?exchange=binance&symbol=BTCUSDT&interval=1h") });
@@ -134,7 +134,7 @@ test("API fails safely when an exchange is unavailable or returns malformed data
 test("API clamps oversized limits and rejects too-small limits safely", async () => {
   const originalFetch = globalThis.fetch;
   const nowActual = Date.now();
-  const payload = Array.from({ length: 200 }, (_, i) => [nowActual - (202 - i) * 3_600_000, "100", "105", "95", "102", "12"]);
+  const payload = Array.from({ length: 200 }, (_, i) => [nowActual - (201 - i) * 3_600_000, "100", "105", "95", "102", "12"]);
   let requestedUrl;
   try {
     globalThis.fetch = async url => {
