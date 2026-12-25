@@ -99,6 +99,16 @@ def valid_price(value):
         return False
     return math.isfinite(price) and price > 0
 
+def valid_quote_volume(value):
+    """Accept only finite, nonnegative numeric quote-volume values."""
+    if isinstance(value, bool):
+        return False
+    try:
+        volume = float(value)
+    except (TypeError, ValueError):
+        return False
+    return math.isfinite(volume) and volume >= 0
+
 def ticker_is_fresh(ticker, now_ms=None, max_age_ms=300000):
     """Reject invalid prices and timestamped tickers older than five minutes."""
     if not isinstance(ticker, dict) or not valid_price(ticker.get("last")):
@@ -319,11 +329,10 @@ def fetch_exchange(exchange_id):
         if quote_volume is None:
             base_vol, last = ticker.get("baseVolume"), ticker.get("last")
             quote_volume = (base_vol or 0) * (last or 0)
-        try:
-            quote_volume = float(quote_volume or 0)
-        except (TypeError, ValueError):
+        if not valid_quote_volume(quote_volume):
             continue
-        if math.isfinite(quote_volume) and quote_volume >= MIN_QUOTE_VOLUME_USDT:
+        quote_volume = float(quote_volume)
+        if quote_volume >= MIN_QUOTE_VOLUME_USDT:
             candidates.append((symbol, quote_volume))
     candidates.sort(key=lambda x: x[1], reverse=True)
     return ex, [s for s, _ in candidates[:MAX_SYMBOLS_PER_EXCHANGE]], tickers
