@@ -41,10 +41,13 @@ def now():
     return datetime.now(timezone.utc).isoformat()
 
 def read_json(path, default):
+    if not path.exists():
+        return default
     try:
         return json.loads(path.read_text())
-    except Exception:
-        return default
+    except (OSError, json.JSONDecodeError) as exc:
+        # Never replace an existing data file with an empty default after corruption.
+        raise RuntimeError(f"Refusing to continue: cannot safely read {path.name}") from exc
 
 def write_json(path, payload):
     path.parent.mkdir(parents=True, exist_ok=True)
