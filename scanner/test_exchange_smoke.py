@@ -1,6 +1,6 @@
 import unittest
 
-from scanner.exchange_smoke import classify_failure
+from scanner.exchange_smoke import classify_failure, ticker_result_status
 from scanner.scan import ticker_is_fresh
 
 
@@ -22,6 +22,10 @@ class ExchangeFailureClassificationTests(unittest.TestCase):
         self.assertTrue(ticker_is_fresh({"last": 100, "timestamp": now_ms}, now_ms))
         self.assertFalse(ticker_is_fresh({"last": 100, "timestamp": now_ms - 600_001}, now_ms))
         self.assertFalse(ticker_is_fresh({"last": 100, "timestamp": now_ms + 120_000}, now_ms))
+
+    def test_missing_ticker_timestamp_is_not_fully_verified(self):
+        self.assertEqual(ticker_result_status({"timestamp": 1}), "PASS")
+        self.assertEqual(ticker_result_status({"timestamp": None}), "PASS_UNVERIFIED_TIMESTAMP")
 
 
 if __name__ == "__main__":
