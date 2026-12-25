@@ -36,3 +36,14 @@ main{max-width:900px;margin:auto;padding:24px 16px 40px}.hero{padding:20px 4px 2
 .indicator-value strong{display:block;overflow-wrap:anywhere;font-size:12px;margin-top:5px;color:#e5ebf6}
 .tv-disclaimer{font-size:10px;line-height:1.6;color:#9ba9be;margin:12px 2px 0}
 @media(min-width:650px){.trading-view{padding:20px}.tv-controls{grid-template-columns:1fr 1fr auto;align-items:end}.tv-refresh{grid-column:auto;min-width:130px}.indicator-options{grid-template-columns:repeat(4,minmax(0,1fr))}.indicator-readings{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.technical-analysis{margin-top:14px;padding:13px;border:1px solid #2b3b54;border-radius:12px;background:#0c1524}
+.analysis-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.analysis-heading h3{font-size:15px;margin:0}
+.analysis-tag{font-size:8px;letter-spacing:.6px;color:#f2cf83;border:1px solid #69552e;border-radius:20px;padding:5px 7px;white-space:nowrap}
+.analysis-intro{font-size:10px;color:#91a0b8;line-height:1.5}
+.analysis-bias{display:inline-block;margin:7px 0;padding:8px 12px;border-radius:8px;font-size:13px;font-weight:800}
+.analysis-bias.bullish{color:#65e2b2;background:#0c2a23;border:1px solid #176d50}.analysis-bias.bearish{color:#ff9aa6;background:#3a1c28;border:1px solid #793447}.analysis-bias.neutral{color:#f2cf83;background:#302817;border:1px solid #69552e}
+.analysis-strength{font-size:10px;color:#aab8ce}.analysis-levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
+.analysis-level{padding:9px;border:1px solid #26364e;border-radius:8px;min-width:0}.analysis-level span{display:block;font-size:9px;color:#91a0b8}.analysis-level strong{display:block;font-size:12px;overflow-wrap:anywhere;margin-top:4px}
+.analysis-list{margin-top:10px}.analysis-list>strong{font-size:10px;color:#c9d6e9}.analysis-list ul{margin:5px 0 0;padding-left:18px;color:#91a0b8;font-size:10px;line-height:1.65}
+.analysis-method{font-size:9px;color:#77869d;border-top:1px solid #263247;padding-top:9px;margin:12px 0 0}
