@@ -1,5 +1,6 @@
 const $ = (id) => document.getElementById(id);
 let allSignals = [];
+let signalEvents = [];
 let currentFilter = "active";
 
 function fmt(value) {
@@ -51,7 +52,27 @@ function card(s){
   const status=document.createElement("span");status.textContent=String(s.status||"ACTIVE").replaceAll("_"," ");
   const updated=document.createElement("span");updated.textContent=`Updated ${dateFmt(s.updated_at||s.created_at)}`;
   foot.append(status,updated);
-  el.append(foot);return el;
+  el.append(foot);
+  const relatedEvents=signalEvents.filter(event=>event.signal_id===s.id).slice().sort((a,b)=>new Date(b.occurred_at)-new Date(a.occurred_at));
+  if(relatedEvents.length){
+    const details=document.createElement("details");details.className="event-history";
+    const summary=document.createElement("summary");summary.textContent="Signal history · "+relatedEvents.length+" events";
+    const list=document.createElement("ol");list.className="event-list";
+    relatedEvents.forEach(event=>{
+      const item=document.createElement("li");
+      const title=document.createElement("strong");title.textContent=String(event.event_type||"UPDATE").replaceAll("_"," ");
+      const time=document.createElement("time");time.dateTime=event.occurred_at||"";time.textContent=dateFmt(event.occurred_at);
+      item.append(title,time);
+      if(event.previous_status||event.new_status){
+        const change=document.createElement("span");change.textContent=(event.previous_status||"—")+" → "+(event.new_status||event.status||"—");item.append(change);
+      }else if(event.target_index){
+        const target=document.createElement("span");target.textContent="Target "+event.target_index+": "+fmt(event.target_price);item.append(target);
+      }
+      list.append(item);
+    });
+    details.append(summary,list);el.append(details);
+  }
+  return el;
 }
 function level(label,value,status,extra){
   const d=document.createElement("div");d.className="level "+extra;
@@ -75,6 +96,11 @@ async function load(){
     ]);
     if(!live.ok||!history.ok)throw new Error("Signal data unavailable");
     const a=await live.json(),b=await history.json();
+    try{
+      const eventResponse=await fetch("./data/signal_events.json",{cache:"no-store"});
+      if(eventResponse.ok){const eventData=await eventResponse.json();signalEvents=Array.isArray(eventData.events)?eventData.events:[];}
+      else signalEvents=[];
+    }catch(_){signalEvents=[];}
     const merged=new Map();
     [...(b.signals||[]),...(a.signals||[])].forEach(s=>merged.set(s.id,s));
     allSignals=[...merged.values()];
