@@ -31,3 +31,6 @@ jobs:
 
       - name: Run scanner unit tests
         run: python -m unittest scanner.test_scan -v
+
+      - name: Check frontend JavaScript syntax
+        run: node --check public/app.js
