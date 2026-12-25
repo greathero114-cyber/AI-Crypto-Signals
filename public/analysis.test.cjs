@@ -19,3 +19,10 @@ test('rejects too little or invalid market data',()=>{
  assert.throws(()=>analyze(candles(10),{}));
  const data=candles();data[79].close=NaN;assert.throws(()=>analyze(data,{}));
 });
+
+test('rejects malformed OHLCV anywhere in the analysis window',()=>{
+ const data=candles();data[12].high=data[12].low-1;
+ assert.throws(()=>analyze(data,{ema20:108,sma20:107,rsi14:60,macdHistogram:1,plusDI:30,minusDI:10,adx14:28,atr14:1}),/OHLCV/);
+ const negativeVolume=candles();negativeVolume[20].volume=-1;
+ assert.throws(()=>analyze(negativeVolume,{ema20:108,sma20:107,rsi14:60,macdHistogram:1,plusDI:30,minusDI:10,adx14:28,atr14:1}),/OHLCV/);
+});
