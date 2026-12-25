@@ -37,6 +37,12 @@ jobs:
 
       - name: Test technical analysis engine
         run: node --test public/analysis.test.cjs
+      
+      - name: Check chart data validation syntax
+        run: node --check public/chart-data.js
+
+      - name: Test chart data validation
+        run: node --test public/chart-data.test.cjs
 
       - name: Check signal filter syntax
         run: node --check public/signal-filters.js
