@@ -359,7 +359,10 @@ def validate_event_records(events):
     seen = set()
     for event in events:
         event_id = event.get("event_id") if isinstance(event, dict) else None
-        if not isinstance(event_id, str) or not event_id.strip():
+        required_fields = ("signal_id", "event_type", "occurred_at")
+        if (not isinstance(event_id, str) or not event_id.strip()
+                or any(not isinstance(event.get(key), str) or not event[key].strip()
+                       for key in required_fields)):
             raise RuntimeError("Refusing to continue: event ledger contains an invalid record")
         if event_id in seen:
             raise RuntimeError("Refusing to continue: duplicate event ID in ledger")
