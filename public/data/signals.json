@@ -1,6 +1,126 @@
 {
-  "updated_at": "2026-12-24T22:13:59.080902+00:00",
+  "updated_at": "2026-12-25T02:39:09.519672+00:00",
   "signals": [
+    {
+      "id": "dcba90ab-5fe3-4409-aca1-fc460d01aa37",
+      "symbol": "XSOXL/USDT",
+      "exchange": "okx",
+      "timeframe": "1h",
+      "side": "SHORT",
+      "entry": 38.86,
+      "stop_loss": 39.7364285714,
+      "targets": [
+        {
+          "price": 37.5453571429,
+          "hit": false
+        },
+        {
+          "price": 37.1071428571,
+          "hit": false
+        },
+        {
+          "price": 36.2307142857,
+          "hit": false
+        }
+      ],
+      "entry_hit": false,
+      "status": "WAITING",
+      "created_at": "2026-12-25T02:39:05.772164+00:00",
+      "updated_at": "2026-12-25T02:39:05.772174+00:00",
+      "last_price": 38.86,
+      "data_source": "public exchange OHLCV",
+      "strategy_version": "prototype-0.1"
+    },
+    {
+      "id": "3b51dff5-b513-4d00-a5ca-14adff322204",
+      "symbol": "ADA/USDT",
+      "exchange": "okx",
+      "timeframe": "1h",
+      "side": "LONG",
+      "entry": 0.1317,
+      "stop_loss": 0.1293642857,
+      "targets": [
+        {
+          "price": 0.1352035714,
+          "hit": false
+        },
+        {
+          "price": 0.1363714286,
+          "hit": false
+        },
+        {
+          "price": 0.1387071429,
+          "hit": false
+        }
+      ],
+      "entry_hit": false,
+      "status": "WAITING",
+      "created_at": "2026-12-25T02:39:03.771814+00:00",
+      "updated_at": "2026-12-25T02:39:03.771823+00:00",
+      "last_price": 0.1317,
+      "data_source": "public exchange OHLCV",
+      "strategy_version": "prototype-0.1"
+    },
+    {
+      "id": "24c3ecf6-d959-4bc8-83c0-ac5c1759695e",
+      "symbol": "WLD/USDT",
+      "exchange": "okx",
+      "timeframe": "1h",
+      "side": "LONG",
+      "entry": 0.2632,
+      "stop_loss": 0.2557642857,
+      "targets": [
+        {
+          "price": 0.2743535714,
+          "hit": false
+        },
+        {
+          "price": 0.2780714286,
+          "hit": false
+        },
+        {
+          "price": 0.2855071429,
+          "hit": false
+        }
+      ],
+      "entry_hit": false,
+      "status": "WAITING",
+      "created_at": "2026-12-25T02:39:03.483168+00:00",
+      "updated_at": "2026-12-25T02:39:03.483177+00:00",
+      "last_price": 0.2632,
+      "data_source": "public exchange OHLCV",
+      "strategy_version": "prototype-0.1"
+    },
+    {
+      "id": "599b8715-0826-4483-aed5-0d7e6f13ed6a",
+      "symbol": "DOGE/USDT",
+      "exchange": "okx",
+      "timeframe": "1h",
+      "side": "LONG",
+      "entry": 0.05028,
+      "stop_loss": 0.0494517857,
+      "targets": [
+        {
+          "price": 0.0515223214,
+          "hit": false
+        },
+        {
+          "price": 0.0519364286,
+          "hit": false
+        },
+        {
+          "price": 0.0527646429,
+          "hit": false
+        }
+      ],
+      "entry_hit": false,
+      "status": "WAITING",
+      "created_at": "2026-12-25T02:39:01.183739+00:00",
+      "updated_at": "2026-12-25T02:39:01.183748+00:00",
+      "last_price": 0.05028,
+      "data_source": "public exchange OHLCV",
+      "strategy_version": "prototype-0.1"
+    },
     {
       "id": "b62a7ca2-0e91-4d74-a16c-71abf0542735",
       "symbol": "LINK/USDT",
@@ -26,8 +146,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T22:13:58.970668+00:00",
-      "updated_at": "2026-12-24T22:13:58.970679+00:00",
-      "last_price": 7.897,
+      "updated_at": "2026-12-25T02:38:57.354108+00:00",
+      "last_price": 7.958,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -56,8 +176,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T22:13:58.099224+00:00",
-      "updated_at": "2026-12-24T22:13:58.099236+00:00",
-      "last_price": 0.11797,
+      "updated_at": "2026-12-25T02:38:57.354127+00:00",
+      "last_price": 0.12012,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -86,8 +206,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T22:13:57.807489+00:00",
-      "updated_at": "2026-12-24T22:13:57.807500+00:00",
-      "last_price": 65.17,
+      "updated_at": "2026-12-25T02:38:57.354133+00:00",
+      "last_price": 66.22,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -113,11 +233,11 @@
           "hit": false
         }
       ],
-      "entry_hit": false,
-      "status": "WAITING",
+      "entry_hit": true,
+      "status": "ENTRY_HIT",
       "created_at": "2026-12-24T22:13:57.517651+00:00",
-      "updated_at": "2026-12-24T22:13:57.517662+00:00",
-      "last_price": 0.7344,
+      "updated_at": "2026-12-25T02:38:57.354136+00:00",
+      "last_price": 0.7331,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -143,11 +263,11 @@
           "hit": false
         }
       ],
-      "entry_hit": false,
-      "status": "WAITING",
+      "entry_hit": true,
+      "status": "ENTRY_HIT",
       "created_at": "2026-12-24T22:13:57.218842+00:00",
-      "updated_at": "2026-12-24T22:13:57.218853+00:00",
-      "last_price": 0.2863,
+      "updated_at": "2026-12-25T02:38:57.354151+00:00",
+      "last_price": 0.28605,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -176,8 +296,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T22:13:56.926263+00:00",
-      "updated_at": "2026-12-24T22:13:56.926274+00:00",
-      "last_price": 42.27,
+      "updated_at": "2026-12-25T02:38:57.354157+00:00",
+      "last_price": 42.33,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -206,8 +326,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T22:13:56.284241+00:00",
-      "updated_at": "2026-12-24T22:13:56.284252+00:00",
-      "last_price": 47.62,
+      "updated_at": "2026-12-25T02:38:57.354160+00:00",
+      "last_price": 48.12,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -236,8 +356,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T22:13:55.990571+00:00",
-      "updated_at": "2026-12-24T22:13:55.990582+00:00",
-      "last_price": 3621.4,
+      "updated_at": "2026-12-25T02:38:57.354162+00:00",
+      "last_price": 3622.4,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -266,8 +386,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T22:13:55.698075+00:00",
-      "updated_at": "2026-12-24T22:13:55.698086+00:00",
-      "last_price": 461.3,
+      "updated_at": "2026-12-25T02:38:57.354164+00:00",
+      "last_price": 465.17,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -296,8 +416,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T22:13:54.242391+00:00",
-      "updated_at": "2026-12-24T22:13:54.242402+00:00",
-      "last_price": 0.5786,
+      "updated_at": "2026-12-25T02:38:57.354167+00:00",
+      "last_price": 0.5855,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -326,8 +446,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T22:13:53.951137+00:00",
-      "updated_at": "2026-12-24T22:13:53.951149+00:00",
-      "last_price": 0.12926,
+      "updated_at": "2026-12-25T02:38:57.354171+00:00",
+      "last_price": 0.13209,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -356,8 +476,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T22:13:53.662439+00:00",
-      "updated_at": "2026-12-24T22:13:53.662448+00:00",
-      "last_price": 4.444,
+      "updated_at": "2026-12-25T02:38:57.354174+00:00",
+      "last_price": 4.505,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -383,11 +503,11 @@
           "hit": false
         }
       ],
-      "entry_hit": false,
-      "status": "WAITING",
+      "entry_hit": true,
+      "status": "ENTRY_HIT",
       "created_at": "2026-12-24T22:13:52.777427+00:00",
-      "updated_at": "2026-12-24T22:13:52.777439+00:00",
-      "last_price": 83.58,
+      "updated_at": "2026-12-25T02:38:57.354176+00:00",
+      "last_price": 82.81,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -416,8 +536,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T22:13:50.983179+00:00",
-      "updated_at": "2026-12-24T22:13:50.983190+00:00",
-      "last_price": 69.805,
+      "updated_at": "2026-12-25T02:38:57.354182+00:00",
+      "last_price": 70.469,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -446,8 +566,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T22:13:50.394185+00:00",
-      "updated_at": "2026-12-24T22:13:50.394195+00:00",
-      "last_price": 0.8009,
+      "updated_at": "2026-12-25T02:38:57.354184+00:00",
+      "last_price": 0.8164,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -476,8 +596,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T22:13:50.104832+00:00",
-      "updated_at": "2026-12-24T22:13:50.104845+00:00",
-      "last_price": 60.65,
+      "updated_at": "2026-12-25T02:38:57.354186+00:00",
+      "last_price": 61.56,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -506,8 +626,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T22:13:49.501667+00:00",
-      "updated_at": "2026-12-24T22:13:49.501682+00:00",
-      "last_price": 1555.94,
+      "updated_at": "2026-12-25T02:38:57.354188+00:00",
+      "last_price": 1568.51,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -536,8 +656,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T20:22:49.907372+00:00",
-      "updated_at": "2026-12-24T22:13:46.882369+00:00",
-      "last_price": 48824.8,
+      "updated_at": "2026-12-25T02:38:57.354190+00:00",
+      "last_price": 49564.9,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -566,8 +686,8 @@
       "entry_hit": true,
       "status": "ENTRY_HIT",
       "created_at": "2026-12-24T20:21:32.729518+00:00",
-      "updated_at": "2026-12-24T22:13:46.882389+00:00",
-      "last_price": 0.1762,
+      "updated_at": "2026-12-25T02:38:57.354192+00:00",
+      "last_price": 0.17262,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -596,8 +716,8 @@
       "entry_hit": true,
       "status": "ENTRY_HIT",
       "created_at": "2026-12-24T20:21:31.808177+00:00",
-      "updated_at": "2026-12-24T22:13:46.882402+00:00",
-      "last_price": 33.2,
+      "updated_at": "2026-12-25T02:38:57.354196+00:00",
+      "last_price": 33.02,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -626,8 +746,8 @@
       "entry_hit": true,
       "status": "ENTRY_HIT",
       "created_at": "2026-12-24T20:21:30.846770+00:00",
-      "updated_at": "2026-12-24T22:13:46.882408+00:00",
-      "last_price": 42.27,
+      "updated_at": "2026-12-25T02:38:57.354200+00:00",
+      "last_price": 42.33,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -656,8 +776,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T20:21:28.710510+00:00",
-      "updated_at": "2026-12-24T22:13:46.882411+00:00",
-      "last_price": 2.4603,
+      "updated_at": "2026-12-25T02:38:57.354203+00:00",
+      "last_price": 2.5628,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -686,8 +806,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T20:21:25.636265+00:00",
-      "updated_at": "2026-12-24T22:13:46.882413+00:00",
-      "last_price": 0.003045,
+      "updated_at": "2026-12-25T02:38:57.354206+00:00",
+      "last_price": 0.00321,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -716,8 +836,8 @@
       "entry_hit": true,
       "status": "ENTRY_HIT",
       "created_at": "2026-12-24T20:21:25.339103+00:00",
-      "updated_at": "2026-12-24T22:13:46.882415+00:00",
-      "last_price": 3.8739e-06,
+      "updated_at": "2026-12-25T02:38:57.354207+00:00",
+      "last_price": 3.8853e-06,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     },
@@ -746,8 +866,8 @@
       "entry_hit": false,
       "status": "WAITING",
       "created_at": "2026-12-24T20:21:23.221796+00:00",
-      "updated_at": "2026-12-24T22:13:46.882418+00:00",
-      "last_price": 773.39,
+      "updated_at": "2026-12-25T02:38:57.354211+00:00",
+      "last_price": 809.06,
       "data_source": "public exchange OHLCV",
       "strategy_version": "prototype-0.1"
     }
