@@ -109,5 +109,61 @@ class SignalLifecycleTests(unittest.TestCase):
         self.assertFalse(s["targets"][0]["hit"])
 
 
+
+
+class SignalEventLedgerTests(unittest.TestCase):
+    def signal(self, **overrides):
+        signal = {
+            "id": "signal-1", "symbol": "BTC/USDT", "exchange": "binance",
+            "side": "LONG", "status": "WAITING", "entry_hit": False,
+            "targets": [{"price": 105.0, "hit": False}, {"price": 110.0, "hit": False}],
+            "created_at": "2026-01-01T00:00:00+00:00",
+            "updated_at": "2026-01-01T00:00:00+00:00",
+        }
+        signal.update(overrides)
+        return signal
+
+    def test_new_signal_creates_one_event(self):
+        from scanner.scan import build_signal_events
+        events = build_signal_events({}, {"signal-1": self.signal()})
+        self.assertEqual([e["event_type"] for e in events], ["SIGNAL_CREATED"])
+
+    def test_entry_and_target_transitions_are_separate_events(self):
+        from scanner.scan import build_signal_events
+        previous = {"signal-1": self.signal()}
+        current = self.signal(entry_hit=True, status="TARGET_HIT",
+            targets=[{"price": 105.0, "hit": True}, {"price": 110.0, "hit": False}],
+            updated_at="2026-01-01T01:00:00+00:00")
+        events = build_signal_events(previous, {"signal-1": current})
+        self.assertEqual([e["event_type"] for e in events],
+                         ["ENTRY_HIT", "TARGET_HIT", "STATUS_CHANGED"])
+        self.assertEqual(events[1]["target_index"], 1)
+
+    def test_stop_loss_is_recorded_as_terminal_event(self):
+        from scanner.scan import build_signal_events
+        previous = {"signal-1": self.signal(entry_hit=True, status="ENTRY_HIT")}
+        current = self.signal(entry_hit=True, status="STOP_LOSS",
+                              updated_at="2026-01-01T02:00:00+00:00")
+        events = build_signal_events(previous, {"signal-1": current})
+        self.assertEqual(events[0]["event_type"], "STOP_LOSS")
+        self.assertEqual(events[0]["previous_status"], "ENTRY_HIT")
+
+    def test_existing_event_records_are_not_modified_or_duplicated(self):
+        from scanner.scan import build_signal_events
+        previous = {"signal-1": self.signal()}
+        current = self.signal(entry_hit=True, status="ENTRY_HIT",
+                              updated_at="2026-01-01T01:00:00+00:00")
+        first = build_signal_events(previous, {"signal-1": current})
+        snapshot = [dict(event) for event in first]
+        second = build_signal_events(previous, {"signal-1": current}, first)
+        self.assertEqual(second, [])
+        self.assertEqual(first, snapshot)
+
+    def test_legacy_baseline_does_not_invent_past_events(self):
+        from scanner.scan import build_signal_events
+        legacy = self.signal()
+        self.assertEqual(build_signal_events({"signal-1": legacy}, {"signal-1": legacy}), [])
+
+
 if __name__ == "__main__":
     unittest.main()
