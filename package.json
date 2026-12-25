@@ -1,0 +1,8 @@
+{
+  "name": "ai-crypto-signals",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:market-api": "node --test functions/api/ohlcv.test.mjs"
+  }
+}
